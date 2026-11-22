@@ -101,7 +101,7 @@ function wkChoices(list){   // extra buttons under the picture: [{label, key, fn
   let row=$('craneChoices'); if(!row){ row=document.createElement('div'); row.id='craneChoices'; row.className='brow wkrow'; $('craneBtn').parentNode.before(row) }
   row.replaceChildren(...(list||[]).map(o=>{ const b=document.createElement('button'); b.className=$('craneLater').className+' wkbtn'; b.textContent=o.label; b.dataset.key=o.key; b.addEventListener('click',e=>{e.preventDefault(); o.fn()}); return b })); row.hidden=!list||!list.length }
 // slide piece i by k cells (negative = left / up). Returns true if it moved
-function ydMove(i,k,quiet){ const J=JACKC; if(yd.won||!k)return false; const p=yd.ps[i], [lo,hi]=ydRange(yd.ps,i); k=Math.max(-lo,Math.min(hi,k)); if(!k){ sfx('bad'); p.bump=160; return false }
+function ydMove(i,k,quiet){ const J=JACKC; if(yd.won||!k)return false; const p=yd.ps[i], [lo,hi]=ydRange(yd.ps,i); k=Math.max(-lo,Math.min(hi,k)); if(!k){ p.bump=160; return false }   // (no sound: it just wobbles against whatever's in the way)
   if(p.dir==='h'){p.x+=k; p.dx=-k*YARD.CELL} else {p.y+=k; p.dy=-k*YARD.CELL}
   if(!quiet){ if(!(yd.lastMv&&yd.lastMv.i===i&&yd.lastMv.s===Math.sign(k)))yd.moves++; yd.lastMv={i,s:Math.sign(k)} }   // keys: holding the same log the same way is one move. (A drag counts itself, once, when you let go)
   yd.sel=i; yd.hint=null; sfx(p.kind==='p'?'click':'thud');

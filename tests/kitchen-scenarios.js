@@ -8,12 +8,7 @@ const helpers=()=>{window.T={
   through:()=>{const seen=[]; for(let i=0;i<40&&!dlg.hidden;i++){const bs=T.btns(); if(bs.includes('Play again'))break; seen.push($('dspeaker').textContent+': '+$('dtext').textContent); [...$('dbtns').querySelectorAll('button')][0].click()} return seen},
   run:n=>{for(let i=0;i<n;i++)update(16.7)},
   tick:ms=>{for(let t=0;t<ms;t+=16.7)SCENES.kitchen.ambient(16.7)},
-  pour:secs=>{bakePress(); T.tick(secs*1000); bakeRelease()},
-  onBeat:()=>{T.tick(STIR.BEAT-bake.bt%STIR.BEAT+4); bakePress()},
-  offBeat:()=>{const o=bake.bt%STIR.BEAT; T.tick((STIR.BEAT/2-o+STIR.BEAT)%STIR.BEAT); bakePress()},
-  scoopAt:i=>{for(let g=0;g<600&&!(Math.abs(bake.sx-SCOOP.SPOTS[i])<1.5&&!bake.drop);g++)SCENES.kitchen.ambient(16.7); bakePress(); T.tick(300)},
-  scoopGap:()=>{for(let g=0;g<600&&!(Math.abs(bake.sx-(SCOOP.SPOTS[0]+7))<1&&!bake.drop);g++)SCENES.kitchen.ambient(16.7); bakePress()},
-  cellXY:i=>{const c=$('bakeArt'), r=c.getBoundingClientRect(), q=chipXY(i); return {x:r.left+c.clientLeft+(q.x+.5)*c.clientWidth/c.width, y:r.top+c.clientTop+(q.y+.5)*c.clientHeight/c.height}},
+  solve:()=>{ for(const k of bake.order)if(bake.pile.includes(k))bakePlace(k); bakePress() },
 }};
 const fresh=async(st)=>{await p.goto(URL);await p.evaluate(s=>{localStorage.clear(); if(s)localStorage.setItem('cookie-quest-v1',JSON.stringify(s))},st);await p.reload();await p.click('#startBtn'); await p.evaluate(()=>skipWelcome());await p.evaluate(helpers)};
 const R=[];const ok=(n,c,x='')=>R.push((c?'PASS ':'FAIL ')+n+(x?'  ('+x+')':''));
@@ -28,46 +23,26 @@ r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); P.x=30;P.y=94; up
 ok('B everyone came over (and you can talk to them)',r.lbl==='Talk to Keelan'&&r.sp==='Keelan'&&r.n>=10,r.lbl);
 r=await p.evaluate(()=>{P.x=64;P.y=60; update(16.7); action(); const pages=[]; while(T.btns().includes('Next')){pages.push($('dtext').textContent);T.click('Next')} T.click("Let's bake");
   return {pages,open:!$('bake').hidden,step:$('bakeStep').textContent}});
-ok('B Let\'s bake goes straight to baking at step 1 (butter), no locked recipe card',r.open&&r.step.includes('Butter'),r.step);
+ok('B Let\'s bake opens the recipe card: nothing placed yet',r.open&&r.step.startsWith('0 of'),r.step);
 // the BAKE arrow over the counter shows once everything's in, and goes away while baking
 await p.evaluate(()=>{closeBake(); window.marks=[]; const d=drawExitMark; window.drawExitMark=m=>{marks.push(m.text||'EXIT'); d(m)}});
 r=await p.evaluate(async()=>{const w=ms=>new Promise(res=>setTimeout(res,ms)); marks.length=0; await w(200); const idle=marks.includes('BAKE'); openBake(); await w(50); marks.length=0; await w(200); const baking=marks.includes('BAKE'); return {idle,baking}});
 ok('B a bouncing BAKE arrow points at the counter (and hides while you bake)',r.idle&&!r.baking,JSON.stringify(r));
-// C. pouring: too little, too much, spill, then right on the line
-r=await p.evaluate(()=>{const s=stepNow(), out={}; T.pour(.6); out.little=$('bakeMsg').textContent; T.tick(700);
-  T.pour(2.4); out.much=$('bakeMsg').textContent; T.tick(700); bakePress(); T.tick(4000); out.spill=$('bakeMsg').textContent; bakeRelease(); T.tick(800);
-  T.pour(s.target/s.rate); out.good=bake.state; out.goodMsg=$('bakeMsg').textContent; return out});
-ok('C butter: too little / too much / spilling all get a redo',r.little.includes('enough')&&r.much.includes('too much')&&r.spill.includes('everywhere'),r.little+' | '+r.much+' | '+r.spill);
-ok('C butter: stop on the gold line and Alex approves',r.good==='good'&&r.goodMsg.includes("Keelan's butter"),r.goodMsg);
-r=await p.evaluate(()=>{bakePress(); const s=stepNow(); T.pour(s.target/s.rate); const sugar=bake.state; bakePress();
-  for(let k=0;k<3;k++)bakePress(); const many=$('bakeMsg').textContent; T.tick(600); bakePress(); eggsDone(); const few=$('bakeMsg').textContent; bakePress(); eggsDone(); const eggs=bake.state; bakePress();
-  return {sugar,many,few,eggs,step:$('bakeStep').textContent}});
-ok('C sugar on the line; eggs: 3 is too many, 1 is too few, 2 is right',r.sugar==='good'&&r.many.includes('lot of eggs')&&r.few.includes('one more')&&r.eggs==='good'&&r.step.includes('Flour'),r.many+' | '+r.few);
-r=await p.evaluate(()=>{let s=stepNow(); T.pour(s.target/s.rate); const flour=bake.state; const noStir=!bakeSteps().some(s=>s.kind==='rhythm'); return {flour,noStir}});
-ok('C flour, and there is no stirring step any more',r.flour==='good'&&r.noStir,JSON.stringify(r));
-r=await p.evaluate(()=>{bakePress(); const step=$('bakeStep').textContent; T.scoopGap(); const miss=$('bakeMsg').textContent, none=bake.tray.filter(Boolean).length; T.tick(400);
-  T.scoopAt(0); const one=bake.tray.filter(Boolean).length; T.scoopAt(0); const taken=$('bakeMsg').textContent; T.tick(400);
-  for(let i=1;i<6;i++)T.scoopAt(i); return {step,miss,none,one,taken,state:bake.state}});
-ok('C scoop: dropping between spots misses, a full spot is taken, six on the spots is done',r.step.includes('Scoop')&&r.miss.includes('Missed')&&r.none===0&&r.one===1&&r.taken.includes('already')&&r.state==='good',JSON.stringify(r));
-r=await p.evaluate(()=>{bakePress(); const shape=bake.shape, want=[...shapeCells(shape)], msg=$('bakeMsg').textContent, card=KITCHEN.shapes[shape];
-  let wrong=[...Array(25).keys()].filter(i=>!want.includes(i)).slice(0,want.length); wrong=[...wrong,...want.slice(0,want.length-wrong.length)]; wrong.forEach(chipToggle);   /* (a big shape like the star leaves fewer empty cells than it has chips) */ const bad=$('bakeMsg').textContent;
-  bakeAltPress(); const cleared=bake.chips.size; return {shape,want,msg,card,bad,cleared,cells:want.map(T.cellXY)}});
-ok('C chips: the card names the shape; a wrong pattern gets a nudge; Start over clears it',r.msg.includes(r.card)&&r.bad.includes("doesn't match")&&r.cleared===0,r.shape+' | '+r.bad);
-for(const c of r.cells.slice(0,-1)) await p.mouse.click(c.x,c.y);
-await p.mouse.click(r.cells[0].x,r.cells[0].y); await p.mouse.click(r.cells[0].x,r.cells[0].y);   // pick one up and put it back
-await p.mouse.click(r.cells.at(-1).x,r.cells.at(-1).y);
-r=await p.evaluate(()=>({state:bake.state,msg:$('bakeMsg').textContent,n:bake.chips.size}));
-ok('C chips: tapping the cookie places chips; matching the card finishes the step',r.state==='good'&&r.msg.includes('searchlight'),JSON.stringify(r));
-r=await p.evaluate(()=>{const seen=new Set(); for(let k=0;k<12;k++){openBake(); seen.add(bake.shape)} closeBake(); openBake(); bake.i=bakeSteps().findIndex(s=>s.key==='chocolate'); bakeSetup(); return {seen:[...seen]}});
-ok('C every tray gets a different chip pattern than the last one',r.seen.length>=3,r.seen.join(','));
-r=await p.evaluate(()=>{const s0=bake.shape; let prev=s0, rep=0; for(let k=0;k<30;k++){openBake(); if(bake.shape===prev)rep++; prev=bake.shape} bake.i=bakeSteps().findIndex(s=>s.key==='chocolate'); bakeSetup(); for(const c of shapeCells(bake.shape))chipToggle(c); bakePress(); return {rep,oven:bake.state,step:$('bakeStep').textContent}});
-ok('C ...never the same twice in a row; then the oven',r.rep===0&&r.oven==='oven'&&r.step==='00:00',JSON.stringify(r));
-// D. baking: too early, too late, then 10:00
-r=await p.evaluate(()=>{const at=m=>{bakePress(); T.tick(m/BAKE.RATE*1000); bakePress(); return $('bakeMsg').textContent};
-  const raw=at(6); T.tick(700); const burnt=at(12.5); T.tick(700); const auto=(()=>{bakePress(); T.tick(16/BAKE.RATE*1000); return $('bakeMsg').textContent})(); T.tick(700);
-  const good=at(10.1); return {raw,burnt,auto,good,state:bake.state}});
-ok('D pull early: raw; late: burnt; forget them: burnt',r.raw.includes('raw')&&r.burnt.includes('Burnt')&&r.auto.includes('Burnt'),r.raw+' | '+r.burnt);
-ok('D 10:00 on the dot: golden brown',r.state==='done'&&r.good.includes('PERFECT'),r.good);
+// C. the recipe in order: shuffled, tap to place, tap to take back, check locks the right ones and hints at the first wrong spot
+r=await p.evaluate(()=>{ const out={}; closeBake(); openBake(); out.n=bake.order.length; out.shuffled=bake.pile.join()!==bake.order.join(); out.cards=$('bakePile').children.length;
+  out.btnOff=$('bakeBtn').disabled; const first=$('bakePile').children[0]; const k0=first.dataset.k; first.click(); out.placed=bake.slots[0]===k0&&!bake.pile.includes(k0);
+  document.querySelector('#bakeSlots .bslot').click(); out.back=bake.slots[0]===null&&bake.pile.includes(k0);
+  // put the first two the wrong way round, the rest right
+  const o=bake.order; bakePlace(o[1]); bakePlace(o[0]); for(const k of o.slice(2))bakePlace(k); out.full=!$('bakeBtn').disabled; bakePress();
+  out.locked=bake.locked.filter(Boolean).length; out.msg=$('bakeMsg').textContent; out.nudge=KITCHEN.recipe[0].nudge; out.allRight=KITCHEN.allRight; out.back2=bake.pile.length===2; out.step=$('bakeStep').textContent;
+  bakePlace(o[0]); bakePlace(o[1]); bakePress(); out.ready=bake.state; out.ok=$('bakeMsg').textContent; return out});
+ok('C the steps come shuffled as cards; Check waits until every spot is filled',r.n===8&&r.shuffled&&r.cards===8&&r.btnOff&&r.full,JSON.stringify(r));
+ok('C tap a card to put it in the next spot, tap it on the card to take it back',r.placed&&r.back);
+ok('C checking locks the right ones, sends the wrong ones back, and Alex hints at the first wrong spot',r.locked===6&&r.back2&&r.msg.includes('6 in the right spot')&&r.msg.includes(r.nudge)&&r.step.startsWith('6 of 8'),r.msg);
+ok('C all eight in order: into the oven',r.ready==='ready'&&r.ok===r.allRight,r.ok);
+// D. the oven: the timer runs up to 10:00 by itself, ding, golden brown
+r=await p.evaluate(()=>{ bakePress(); const going=bake.state, btnOff=$('bakeBtn').disabled; T.tick(BAKE.OVEN_MS/2); const mid=$('bakeStep').textContent; T.tick(BAKE.OVEN_MS/2+100); return {going,btnOff,mid,end:$('bakeStep').textContent,state:bake.state,msg:$('bakeMsg').textContent} });
+ok('D in the oven the timer runs to 10:00 on its own, then golden brown',r.going==='oven'&&r.btnOff&&r.mid>'04:00'&&r.end==='10:00'&&r.state==='done'&&r.msg.includes('PERFECT'),JSON.stringify(r));
 // E. party: everyone talks, Joe gets the crown, the note
 r=await p.evaluate(()=>{bakePress(); const closed0=$('bake').hidden, partyEarly=kit.party; T.tick(TASTE.WALK+60); const E=kit.tasters.Ethan, at=Math.hypot(E.x-TASTE.SPOT.Ethan.x,E.y-TASTE.SPOT.Ethan.y);
   const before=T.through(); T.tick(TASTE.NERVOUS/2); draw(); const nervous=kit.taste&&kit.taste.phase, hugEarly=kit.hugging;
@@ -77,10 +52,11 @@ ok('E first, Ethan and Maureen step up to taste one (Ethan: designated grill mas
 ok('E the caption while they chew is a pop-up up top, fully on screen, no EXIT arrow under it',r.capOk);
 ok('E everyone holds their breath while they chew... then they love them',r.nervous==='nervous'&&!r.hugEarly&&r.after.some(l=>l.startsWith('Maureen:'))&&r.after.some(l=>l.startsWith('Ethan:'))&&r.party&&r.hugging,r.after.join(' / ').slice(0,120));
 r=await p.evaluate(()=>{const party=kit.party, closed=$('bake').hidden; const A=CROWD.find(c=>c.name==='Alex'); const start={x:A.x,y:A.y}; T.tick(PARTY.WALK+400); const near=Math.hypot(kit.alex.x-P.x,kit.alex.y-P.y), hugging=kit.hugging, noDlg=dlg.hidden; T.tick(PARTY.HUG+200);
-  const lines=T.through(); T.tick(1700); const dance=kit.dance; return new Promise(res=>setTimeout(()=>res({party,closed,start,near,hugging,noDlg,lines,dance,crown:!!have.crown,baked:!!have.baked,ending:!$('ending').hidden,credits:!$('credits').hidden}),PARTY.BEAT*16+300))});
+  const lines=T.through(); T.tick(1700); const dance=kit.dance, still=paused&&exitsHere().length===0, endingEarly=!$('ending').hidden; T.tick(PARTY.BEAT*8*PARTY.LOOPS-500); const stillDancing=kit.dance&&$('ending').hidden; T.tick(700);
+  return {party,closed,start,near,hugging,noDlg,lines,dance,still,endingEarly,stillDancing,crown:!!have.crown,baked:!!have.baked,ending:!$('ending').hidden,credits:!$('credits').hidden,after:kit.dance}});
 ok('E Alex walks over and hugs Joe first',r.hugging&&r.noDlg&&r.near<10&&Math.hypot(r.start.x-112,r.start.y-134)>30,'gap '+r.near.toFixed(1));
 ok('E party: everyone has a line, and they bounce',r.party&&r.closed&&['Alex','Keelan','Lil Q','Lars','John','Margie','Jack'].every(n=>r.lines.some(l=>l.startsWith(n+':'))),r.lines.length+' lines');
-ok('E Joe gets a crown, everyone does THE COOKIE DANCE, then the credits roll',r.dance&&r.crown&&r.baked&&r.ending&&r.credits);
+ok('E Joe gets a crown, everyone does THE COOKIE DANCE (Joe can\'t wander off, no EXIT), all the way through, THEN the credits roll',r.dance&&r.still&&!r.endingEarly&&r.stillDancing&&r.crown&&r.baked&&r.ending&&r.credits&&!r.after,JSON.stringify({dance:r.dance,still:r.still,endingEarly:r.endingEarly,stillDancing:r.stillDancing,ending:r.ending}));
 r=await p.evaluate(()=>{const names=[...document.querySelectorAll('.crow b')].map(b=>b.textContent); $('endSkip').click(); const stats=$('ecard').textContent; $('endNext').click(); const album=$('ecard').querySelector('small').textContent, cv=!!$('ecard').querySelector('.polaroid canvas');
   for(let i=0;i<PHOTO_IDS.length-1;i++)$('ecard').querySelectorAll('.pnav button')[1].click(); const last=$('ecard').querySelector('.polaroid p').textContent; $('endNext').click(); const note=$('ecard').textContent, again=[...$('ecard').querySelectorAll('button')].some(b=>b.textContent==='Play again'), keep=$('endNext').textContent;
   return {names,stats,album,cv,last,note,again,keep,cap:ENDING.photos.kitchen}});
@@ -89,7 +65,7 @@ ok('E then Joe\'s stats, with secrets found',r.stats.includes('Birkie time')&&r.
 ok('E then the photo album (seven photos), then Alex\'s note with Play again',r.album.includes('album')&&r.cv&&r.last===r.cap&&r.note.includes('Merry Christmas')&&r.again&&r.keep==='Keep exploring',r.last);
 r=await p.evaluate(()=>{$('endNext').click(); goTo('world','fromKitchen'); T.run(30); return {crown:!!have.crown,scene:scene===SCENES.world}});
 ok('E the crown stays on outside',r.crown&&r.scene);
-r=await p.evaluate(()=>{const moves=new Set(); for(let k=0;k<16;k++){kit.danceAt=time-k*PARTY.BEAT-1; const m=danceMove(0); moves.add(m.dx+','+(m.dy<-1?'up':'0')+','+m.cookie)} return [...moves]});
+r=await p.evaluate(()=>{const moves=new Set(); kit.dance=true; for(let k=0;k<16;k++){kit.danceAt=time-k*PARTY.BEAT-1; const m=danceMove(0); moves.add(m.dx+','+(m.dy<-1?'up':'0')+','+m.cookie)} kit.dance=false; return [...moves]});
 ok('E the Cookie Dance: step left, step right, hops, cookies up',r.length>=4,r.join(' | '));
 // F. the wardrobe before the city
 await fresh({});
@@ -114,8 +90,8 @@ r=await p.evaluate(()=>{P.x=96;P.y=48; update(16.7); const lbl=prompt.textConten
 await p.waitForTimeout(900);
 r.after=await p.evaluate(()=>({basket:$('basket').textContent, have:!!have.sprinkles}));
 ok('I Brian is chill and gives Joe sprinkles',r.lbl==='Talk to Brian'&&r.pages.join(' ').includes('sprinkles')&&r.reward==='Sprinkles'&&r.after.have&&r.after.basket.includes('Sprinkles'),r.pages.slice(-1)[0]);
-r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); openBake(); const n=bakeSteps().length; bake.i=n-1; bakeSetup(); const step=$('bakeStep').textContent, btn=$('bakeBtn').textContent; for(let k=0;k<6;k++)bakePress(); return {n,step,btn,state:bake.state,crowd:CROWD.some(c=>c.name==='Brian')}});
-ok('I with sprinkles there is a shake-the-sprinkles step, and Brian comes to the party',r.n===7&&r.step.includes("Brian's sprinkles")&&r.btn==='Shake!'&&r.state==='good'&&r.crowd,r.step);
+r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); openBake(); const n=bakeSteps().length, has=bake.order.includes('sprinkles'), at=bake.order.indexOf('sprinkles'); T.solve(); return {n,has,at,state:bake.state,crowd:CROWD.some(c=>c.name==='Brian')}});
+ok('I with sprinkles the recipe has a sprinkles step (after scooping, before baking), and Brian comes to the party',r.n===9&&r.has&&r.at===6&&r.state==='ready'&&r.crowd,JSON.stringify(r));
 // J. the cupcake unlocks a cupcake costume; Settings > Change outfit works anywhere
 await fresh({welcomed:true});
 r=await p.evaluate(()=>{const before=WARDROBE.outfits.filter(o=>!o.unlock||have[o.unlock]).map(o=>o.id);

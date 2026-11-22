@@ -54,20 +54,19 @@ Everything you need to finish The Great Cookie Quest. **Spoilers from here down.
 
 ## The kitchen
 
-Once all five are in the basket, go home and walk up to the counter.
+Once all five are in the basket, go home and walk up to the counter. The recipe steps come shuffled: tap them first to last, then **Check the recipe**. The right ones lock in green; Alex hints at the first spot that's still wrong.
 
-| Step | The right amount |
-|---|---|
-| Butter | 1 cup |
-| Sugar | ¾ cup |
-| Eggs | 2 |
-| Flour | 2¼ cups (it pours fast) |
-| Scoop | 6 dough balls: tap when the scoop is over a spot |
-| Chocolate chips | copy the pattern on the card |
-| Sprinkles | only if you found Brian: shake them on |
-| Bake | take them out at **10:00**, give or take 30 seconds (about 8 real seconds) |
+1. Preheat the oven
+2. Cream the butter and sugar
+3. Beat in the eggs
+4. Mix in the flour
+5. Stir in the chocolate
+6. Scoop the dough onto a tray
+7. Shake on Brian's sprinkles (only if you found Brian)
+8. Bake for 10 minutes
+9. Let them cool
 
-For the pours, hold to pour and let go on the gold line. Too much or too little and you just try that one again.
+Then **Into the oven!** and the timer runs to 10:00 by itself.
 
 ## All seven secrets
 

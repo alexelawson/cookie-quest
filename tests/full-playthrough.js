@@ -61,23 +61,16 @@ r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); const crowd=CROWD
   T.at(64,60); action(); T.pages(); T.click("Let's bake"); return {crowd,bake:!$('bake').hidden}});
 ok('4 everyone came over; Let\'s bake goes straight to baking',r.crowd>=12&&r.bake,r.crowd+' guests');
 r=await p.evaluate(()=>{const tick=ms=>{for(let t=0;t<ms;t+=16.7)SCENES.kitchen.ambient(16.7)};
-  for(let guard=0;guard<30&&bake.state!=='oven';guard++){const s=stepNow(); if(bake.state==='good'){bakePress();continue}
-    if(s.kind==='pour'){bakePress(); tick(s.target/s.rate*1000); bakeRelease()} else if(s.kind==='count'){for(let k=0;k<s.target;k++)bakePress(); eggsDone()}
-    else if(s.kind==='rhythm'){for(let k=0;k<30&&bake.state==='rhythm';k++){tick(STIR.BEAT-bake.bt%STIR.BEAT+4); bakePress()}}
-    else if(s.kind==='scoop'){for(let i=0;i<6;i++){for(let g=0;g<600&&!(Math.abs(bake.sx-SCOOP.SPOTS[i])<1.5&&!bake.drop);g++)tick(16.7); bakePress(); tick(300)}}
-    else if(s.kind==='chips'){for(const c of shapeCells(bake.shape))chipToggle(c)}
-    else {for(let k=0;k<(s.taps||12);k++)bakePress()}}
-  bakePress(); tick(BAKE.TARGET/BAKE.RATE*1000); bakePress(); const done=bake.state; bakePress(); return {done,taste:!!kit.taste,baked:have.baked}});
+  for(const k of bake.order)if(bake.pile.includes(k))bakePlace(k); bakePress(); bakePress(); tick(BAKE.OVEN_MS+100); const done=bake.state; bakePress(); return {done,taste:!!kit.taste,baked:have.baked}});
 ok('4 every baking step, then the oven to 10:00: the taste test starts',r.taste&&r.baked,JSON.stringify(r));
 
 // 5. the party, the dance, the ending
 await p.evaluate(()=>{const tick=ms=>{for(let t=0;t<ms;t+=16.7)SCENES.kitchen.ambient(16.7)}; const clk=()=>{while(!dlg.hidden)[...$('dbtns').querySelectorAll('button')][0].click()};
   tick(TASTE.WALK+60); clk(); tick(TASTE.NERVOUS+60); clk(); tick(PARTY.WALK+PARTY.HUG+400); clk(); tick(1700)});   // the taste test, the hug, everyone's lines, the crown
-await p.waitForTimeout(8000);
-r=await p.evaluate(()=>({crown:!!have.crown,dance:kit.dance,ending:!$('ending').hidden,song}));
+r=await p.evaluate(()=>{const tick=ms=>{for(let t=0;t<ms;t+=16.7)SCENES.kitchen.ambient(16.7)}; const dance=kit.dance, s=song; tick(PARTY.BEAT*8*PARTY.LOOPS+200); return {crown:!!have.crown,dance,song:s,ending:!$('ending').hidden}});
 ok('5 the crown, the Cookie Dance (Jingle Bells), then the credits',r.crown&&r.dance&&r.ending,JSON.stringify(r));
 r=await p.evaluate(()=>{$('endSkip').click(); const stats=$('ecard').textContent; $('endNext').click(); const secret=$('ecard').textContent; $('endNext').click();
-  const album=[]; for(let i=0;i<6;i++){album.push(!!$('ecard').querySelector('.polaroid canvas')); const n=$('ecard').querySelectorAll('.pnav button')[1]; if(i<5)n.click()}
+  const album=[]; for(let i=0;i<PHOTO_IDS.length;i++){album.push(!!$('ecard').querySelector('.polaroid canvas')); const n=$('ecard').querySelectorAll('.pnav button')[1]; if(i<PHOTO_IDS.length-1)n.click()}
   $('endNext').click(); return {stats,secret,album,note:$('ecard').textContent}});
 ok('5 stats count all 7 secrets and show the Cookie Legend',r.stats.includes('7 of 7')&&r.stats.includes('LEGEND'),r.stats.slice(0,60));
 ok('5 the secret note (only for finding everything), all seven photos unlocked, then the note',r.secret.includes(await p.evaluate(()=>ENDING.secretTitle))&&r.album.every(Boolean)&&r.note.includes('Merry Christmas'));

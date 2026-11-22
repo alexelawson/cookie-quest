@@ -74,175 +74,118 @@ function drawCrown(x,y){ const F=(c,dx,dy,w,h)=>{ctx.fillStyle=c;ctx.fillRect(Ma
     ['#e54b4b','#f4a03a','#4fbf73','#3d8ad6','#a05fd6'].forEach((c,i)=>F(c,i*2,4,1,1)); if((time/250|0)%3===0){F('#ffffff',4,-6,1,3); F('#ffffff',3,-5,3,1)} return }
   F('#e8b04a',0,3,10,3); F('#f4d35e',0,0,2,3); F('#f4d35e',4,-1,2,4); F('#f4d35e',8,0,2,3); F('#fff3b0',1,3,8,1); F('#c8322b',4,4,2,1); F('#3d8ad6',1,4,1,1); F('#3d8ad6',8,4,1,1) }
 
-// ---------- the baking card ----------
-const BAKE={RATE:1.25, TARGET:10, WINDOW:.5, MAX:15};   // oven runs 1.25 minutes per real second; take them out at 10:00 +/- 0:30
-const bake={open:false, i:0, state:'', amt:0, holding:false, eggs:0, stirs:0, t:0, lock:0, bt:0, sx:0, sdir:1, tray:[], drop:null, chips:new Set(), cur:12, shape:'heart', lastShape:''};
-// stirring: a beat every BEAT ms; a tap within WIN ms of it counts. Scooping: the scoop sweeps at SPEED px/s; drop within TOL px of an empty spot.
-const STIR={BEAT:600, WIN:150}, SCOOP={SPEED:46, TOL:5, X0:8, X1:88, SPOTS:[14,28,42,56,70,84], Y:46};
-// the chocolate chip patterns, on a 5x5 grid (one is picked at random for each tray)
-const CHIP_SHAPES={
-  heart:[".....",".X.X.","XXXXX",".XXX.","..X.."],
-  joe:  ["..XXX","...X.","...X.","X..X.",".XX.."],
-  star: ["..X..","XXXXX",".XXX.",".X.X.","X...X"],
-  smile:[".X.X.",".X.X.",".....","X...X",".XXX."],
-};
-const shapeCells=k=>{const out=new Set(); CHIP_SHAPES[k].forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='X')out.add(r*5+c)})); return out};
-const CHIP_GRID={cx:62, cy:32, gap:9};   // the big cookie, and how far apart the chip spots are (canvas px)
-const chipXY=i=>({x:CHIP_GRID.cx+(i%5-2)*CHIP_GRID.gap, y:CHIP_GRID.cy+((i/5|0)-2)*CHIP_GRID.gap});
+// ---------- the baking card: put the recipe in order ----------
+// The steps of the recipe (KITCHEN.recipe in story.js) come shuffled. Tap them first to last to fill the numbered card, then check it:
+// the ones in the right spot lock in green, the rest go back to the pile, and Alex gives a hint about the first spot that's still wrong.
+// When it's all right, the tray goes in the oven, the timer runs to 10:00, ding, and on to the taste test.
+const BAKE={OVEN_MS:2600, TARGET:10};   // how long the oven scene takes (real ms), and what the timer counts up to (minutes)
+const bake={open:false, state:'', order:[], slots:[], pile:[], locked:[], t:0, tries:0, shake:-1, shakeT:0};
 const kit={party:false, crownT:0, confetti:[]};
-const bakeSteps=()=>KITCHEN.steps.filter(s=>!s.needs||have[s.needs]);   // Brian's sprinkles step only if you have them
-const stepNow=()=>bakeSteps()[bake.i];
+const bakeSteps=()=>KITCHEN.recipe.filter(s=>!s.needs||have[s.needs]);   // Brian's sprinkles only if you have them
+const shuffled=a=>{ const o=a.slice(); for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0; [o[i],o[j]]=[o[j],o[i]]} return o };
 function bakeMsg(t,mood='ok'){ $('bakeMsg').textContent=t; const g=$('bakeFace').getContext('2d'); g.fillStyle='#e3d6bd'; g.fillRect(0,0,40,40); drawAlexFace(g,mood) }   // Alex says it, with her face
-function openBake(){ const ks=Object.keys(CHIP_SHAPES).filter(k=>k!==bake.lastShape); bake.shape=ks[Math.random()*ks.length|0]; bake.lastShape=bake.shape; Object.assign(bake,{open:true,i:0}); bakeSetup(); paused=true; prompt.hidden=true; $('bake').hidden=false; setTimeout(()=>$('bakeBtn').focus({preventScroll:true}),0) }
-function bakeSetup(){
-  const s=stepNow(), K=KITCHEN; Object.assign(bake,{state:s.kind, amt:0, holding:false, eggs:0, stirs:0, lock:0, bt:STIR.BEAT/2, sx:SCOOP.X0, sdir:1, tray:SCOOP.SPOTS.map(()=>false), drop:null, chips:new Set(), cur:12});
-  $('bakeTitle').textContent=K.bakeTitle; $('bakeStep').className='bstep'; $('bakeStep').textContent=`${bake.i+1}/${bakeSteps().length+1} · ${s.name}${s.label?' · '+s.label:''}`;
-  bakeMsg(s.kind==='chips'?s.hint+' '+K.chipCard.replace('{shape}',K.shapes[bake.shape]):s.hint);
-  $('bakeBtn').textContent=s.kind==='pour'?K.pourHold:s.kind==='count'?K.eggTap:s.kind==='scoop'?K.scoopTap:s.kind==='chips'?K.chipTap:s.shake?'Shake!':K.stirTap;
-  $('bakeAlt').hidden=!['count','chips'].includes(s.kind); $('bakeAlt').textContent=s.kind==='chips'?K.chipClear:K.eggDone;
-  $('bakeArt').classList.toggle('tap',s.kind==='chips');
+function openBake(){
+  const steps=bakeSteps(); let pile; do{ pile=shuffled(steps.map(s=>s.key)) }while(pile.some((k,i)=>k===steps[i].key)&&steps.length>2&&Math.random()<.9);   // (rarely starts with any already in place)
+  Object.assign(bake,{open:true, state:'order', order:steps.map(s=>s.key), slots:steps.map(()=>null), pile, locked:steps.map(()=>false), t:0, tries:0, shake:-1});
+  $('bakeTitle').textContent=KITCHEN.bakeTitle; $('bakeStep').className='bstep'; $('bake').classList.add('ordering');
+  bakeMsg(KITCHEN.orderHint); bakeRender(); paused=true; prompt.hidden=true; $('bake').hidden=false;
+  setTimeout(()=>{ const f=document.querySelector('#bakePile button'); (f||$('bakeBtn')).focus({preventScroll:true}) },0);
 }
-function bakeGood(){ sfx('good'); const s=stepNow(); bake.state='good'; const sh=KITCHEN.shapes[bake.shape]; bakeMsg(s.kind==='chips'?sh[0].toUpperCase()+sh.slice(1)+'! '+s.good:s.good,'happy'); $('bakeArt').classList.remove('tap'); $('bakeBtn').textContent=KITCHEN.next; $('bakeAlt').hidden=true }
-function ovenSetup(){ bake.state='oven'; bake.t=0; $('bakeStep').className='bstep timer'; $('bakeStep').textContent='00:00'; bakeMsg(KITCHEN.bakeHint); $('bakeBtn').textContent=KITCHEN.bakeStart; $('bakeAlt').hidden=true }
-const ovenMin=()=>bake.t/1000*BAKE.RATE;
+const stepByKey=k=>KITCHEN.recipe.find(s=>s.key===k);
+// build the numbered card and the pile of steps (plain buttons, so they work with a finger, a mouse, Tab and Space)
+function bakeRender(){
+  let box=$('bakeOrder'); if(!box){ box=document.createElement('div'); box.id='bakeOrder'; box.innerHTML='<ol id="bakeSlots"></ol><div id="bakePile"></div>'; $('bakeArt').after(box) }
+  box.hidden=bake.state==='oven'||bake.state==='done';
+  const K=KITCHEN, ol=$('bakeSlots'), pile=$('bakePile'), had=document.activeElement&&document.activeElement.dataset.k;
+  ol.replaceChildren(...bake.slots.map((k,i)=>{ const li=document.createElement('li'), b=document.createElement('button');
+    b.className='bslot'+(bake.locked[i]?' ok':'')+(k?'':' empty')+(bake.shake===i?' nope':''); b.type='button'; b.dataset.k=k||''; b.disabled=!k||bake.locked[i];
+    b.innerHTML=`<span class="bnum">${i+1}</span><span class="btxt">${k?stepByKey(k).text:(i===bake.slots.indexOf(null)?K.nextSlot:'')}</span>${bake.locked[i]?'<span class="bchk">✓</span>':''}`;
+    b.onclick=()=>bakeUnplace(i); li.append(b); return li }));
+  pile.replaceChildren(...bake.pile.map(k=>{ const b=document.createElement('button'); b.type='button'; b.className='bcardstep'; b.dataset.k=k; b.textContent=stepByKey(k).text; b.onclick=()=>bakePlace(k); return b }));
+  const full=bake.slots.every(Boolean);
+  $('bakeStep').textContent=bake.state==='order'?K.orderStep.replace('{n}',bake.locked.filter(Boolean).length).replace('{of}',bake.slots.length):bake.state==='oven'?ovenClock(0):bake.state==='done'?ovenClock(BAKE.TARGET):'';
+  $('bakeBtn').textContent=bake.state==='order'?K.check:bake.state==='ready'?K.bakeStart:bake.state==='oven'?K.baking:'🍪 '+K.next;
+  $('bakeBtn').disabled=(bake.state==='order'&&!full)||bake.state==='oven'; $('bakeBtn').classList.toggle('ready',bake.state==='order'&&full);
+  $('bakeAlt').hidden=bake.state!=='order'||!bake.slots.some((k,i)=>k&&!bake.locked[i]); $('bakeAlt').textContent=K.clear;
+  if(had){ const again=[...box.querySelectorAll('button')].find(b=>b.dataset.k===had&&!b.disabled); if(again)again.focus({preventScroll:true}); else { const f=pile.querySelector('button')||$('bakeBtn'); f.focus({preventScroll:true}) } }
+}
+function bakePlace(k){ if(bake.state!=='order')return; const i=bake.slots.indexOf(null); if(i<0)return;
+  bake.slots[i]=k; bake.pile.splice(bake.pile.indexOf(k),1); sfx('click'); bake.shake=-1; bakeRender();
+  if(bake.slots.every(Boolean)&&bake.state==='order'){ bakeMsg(KITCHEN.allPlaced); setTimeout(()=>{ if(bake.open&&bake.state==='order')$('bakeBtn').focus({preventScroll:true}) },0) } }
+function bakeUnplace(i){ if(bake.state!=='order'||bake.locked[i]||!bake.slots[i])return; const k=bake.slots[i]; bake.slots[i]=null;
+  // slide everything after it (that isn't locked) up one, so the card has no gaps
+  for(let j=i+1;j<bake.slots.length;j++)if(!bake.locked[j]&&bake.slots[j]){ const to=bake.slots.slice(0,j).findIndex((x,q)=>x===null&&!bake.locked[q]); if(to>=0&&to<j){ bake.slots[to]=bake.slots[j]; bake.slots[j]=null } }
+  bake.pile.push(k); sfx('click'); bakeRender() }
+function bakeClear(){ bake.slots.forEach((k,i)=>{ if(k&&!bake.locked[i]){ bake.pile.push(k); bake.slots[i]=null } }); sfx('click'); bakeMsg(KITCHEN.orderHint); bakeRender() }
+function bakeCheck(){ const K=KITCHEN; if(bake.state!=='order')return;
+  if(!bake.slots.every(Boolean))return bakeMsg(K.fillFirst,'frown');
+  bake.tries++; let firstWrong=-1;
+  bake.slots.forEach((k,i)=>{ if(k===bake.order[i])bake.locked[i]=true; else { if(firstWrong<0)firstWrong=i; bake.pile.push(k); bake.slots[i]=null } });
+  if(firstWrong<0){ sfx('good'); bake.state='ready'; bakeMsg(bake.tries===1?K.firstTry:K.allRight,'happy'); bakeRender(); return }
+  sfx('bad'); bake.shake=firstWrong; bake.shakeT=500; const n=bake.locked.filter(Boolean).length;
+  bakeMsg((n?K.someRight.replace('{n}',n):K.noneRight)+' '+stepByKey(bake.order[firstWrong]).nudge,'frown'); bakeRender() }
 const ovenClock=m=>`${String(Math.floor(m)).padStart(2,'0')}:${String(Math.floor(m%1*60)).padStart(2,'0')}`;
 function bakePress(){
-  if(!bake.open||bake.lock>0)return; const s=stepNow(), K=KITCHEN;
-  if(bake.state==='pour'){ bake.holding=true; $('bakeBtn').classList.add('on'); return }
-  if(bake.state==='count'){ sfx('crack'); bake.eggs++; if(bake.eggs>s.target){bakeMsg(K.eggMany,'frown'); bake.eggs=0; bake.lock=500} return }
-  if(bake.state==='stir'){ sfx(s.shake?'shake':'stir'); bake.stirs++; if(bake.stirs>=s.taps)bakeGood(); return }
-  if(bake.state==='rhythm'){ const off=bake.bt%STIR.BEAT, d=Math.min(off,STIR.BEAT-off);
-    if(d<=STIR.WIN){ sfx('stir'); bake.stirs++; bake.hitAt=time; if($('bakeMsg').textContent===K.offBeat)bakeMsg(s.hint); if(bake.stirs>=s.taps)bakeGood() }
-    else { sfx('bad'); bake.stirs=Math.max(0,bake.stirs-1); bakeMsg(K.offBeat,'frown') } return }
-  if(bake.state==='scoop'){ if(bake.drop)return; let best=-1,bd=99; SCOOP.SPOTS.forEach((x,i)=>{const d=Math.abs(x-bake.sx); if(d<bd){bd=d;best=i}});
-    if(bd>SCOOP.TOL){ sfx('bad'); bakeMsg(K.scoopMiss,'frown'); bake.lock=350; return }
-    if(bake.tray[best]){ sfx('bad'); bakeMsg(K.scoopTaken,'frown'); bake.lock=350; return }
-    sfx('glug'); bake.drop={i:best, t:0}; return }
-  if(bake.state==='chips'){ chipToggle(bake.cur); return }
-  if(bake.state==='good'){ bake.i++; if(bake.i<bakeSteps().length)bakeSetup(); else ovenSetup(); return }
-  if(bake.state==='oven'){ sfx('click'); bake.state='baking'; bake.t=0; $('bakeBtn').textContent=K.bakeOut; bakeMsg('Okay, they\'re in. Watch the timer...'); return }
-  if(bake.state==='baking'){ const m=ovenMin();
-    if(Math.abs(m-BAKE.TARGET)<=BAKE.WINDOW){ sfx('ding'); bake.state='done'; bakeMsg(K.perfect,'happy'); $('bakeBtn').textContent='🍪 '+K.next }
-    else { sfx('bad'); bake.state='oven'; bake.lock=600; bakeMsg(m<BAKE.TARGET?K.raw:K.burnt,'frown'); $('bakeBtn').textContent=K.bakeStart; bake.burntAt=m }
-    return }
+  if(!bake.open)return;
+  if(bake.state==='order')return bakeCheck();
+  if(bake.state==='ready'){ sfx('click'); bake.state='oven'; bake.t=0; bakeMsg(KITCHEN.ovenWait); bakeRender(); return }
   if(bake.state==='done'){ closeBake(); startParty() }
 }
-function bakeRelease(){
-  if(!bake.holding)return; bake.holding=false; $('bakeBtn').classList.remove('on');
-  const s=stepNow(), K=KITCHEN, d=bake.amt-s.target;
-  if(Math.abs(d)<=s.tol)return bakeGood();
-  bakeMsg(d>0?K.tooMuch:K.tooLittle,'frown'); sfx('bad'); bake.lastAmt=bake.amt; bake.amt=0; bake.lock=600;
-}
-function chipToggle(i){
-  if(bake.state!=='chips'||i<0||i>24)return; bake.cur=i;
-  if(bake.chips.has(i)){ bake.chips.delete(i); sfx('click') } else { bake.chips.add(i); sfx('type',420) }
-  const want=shapeCells(bake.shape), same=want.size===bake.chips.size&&[...want].every(k=>bake.chips.has(k));
-  if(same)return bakeGood();
-  if(bake.chips.size>=want.size)bakeMsg(KITCHEN.chipWrong,'frown');
-  else if($('bakeMsg').textContent===KITCHEN.chipWrong)bakeMsg(stepNow().hint+' '+KITCHEN.chipCard.replace('{shape}',KITCHEN.shapes[bake.shape]));
-}
-function chipMove(dx,dy){ const r=Math.max(0,Math.min(4,(bake.cur/5|0)+dy)), c=Math.max(0,Math.min(4,bake.cur%5+dx)); bake.cur=r*5+c }
-function chipAt(cx,cy){ let best=-1,bd=7; for(let i=0;i<25;i++){const p=chipXY(i), d=Math.hypot(p.x-cx,p.y-cy); if(d<bd){bd=d;best=i}} return best }
-function bakeAltPress(){ if(bake.state==='count')return eggsDone(); if(bake.state==='chips'){ bake.chips.clear(); sfx('click'); bakeSetupMsgChips() } }
-function bakeSetupMsgChips(){ bakeMsg(stepNow().hint+' '+KITCHEN.chipCard.replace('{shape}',KITCHEN.shapes[bake.shape])) }
-function eggsDone(){ const s=stepNow(); if(bake.state!=='count')return; if(bake.eggs===s.target)bakeGood(); else bakeMsg(KITCHEN.eggFew,'frown') }
-function closeBake(){ bake.open=false; $('bake').hidden=true; paused=false }
+function bakeAltPress(){ if(bake.state==='order')bakeClear() }
+function closeBake(){ bake.open=false; $('bake').hidden=true; $('bake').classList.remove('ordering'); paused=false }
 function bakeTick(dt){
-  if(!bake.open)return; if(bake.lock>0)bake.lock-=dt;
-  const s=stepNow();
-  if(bake.state==='pour'&&bake.holding){ if((bake.glugT=(bake.glugT||0)+dt)>140){bake.glugT=0; sfx('glug')} bake.amt+=s.rate*dt/1000; if(bake.amt>=s.max){ bake.holding=false; $('bakeBtn').classList.remove('on'); bake.amt=0; bake.lock=700; bakeMsg(KITCHEN.spilled,'frown') } }
-  if(bake.state==='rhythm'){ const was=Math.floor(bake.bt/STIR.BEAT); bake.bt+=dt; if(Math.floor(bake.bt/STIR.BEAT)!==was)sfx('click') }
-  if(bake.state==='scoop'){ if(bake.drop){ bake.drop.t+=dt; if(bake.drop.t>=220){ bake.tray[bake.drop.i]=true; bake.drop=null; sfx('crack'); if(bake.tray.every(Boolean))bakeGood() } }
-    else { bake.sx+=bake.sdir*SCOOP.SPEED*dt/1000; if(bake.sx>=SCOOP.X1){bake.sx=SCOOP.X1;bake.sdir=-1} if(bake.sx<=SCOOP.X0){bake.sx=SCOOP.X0;bake.sdir=1} } }
-  if(bake.state==='baking'){ bake.t+=dt; const m=ovenMin(); $('bakeStep').textContent=ovenClock(Math.min(m,99));
-    if(m>=BAKE.MAX){ bake.state='oven'; bake.lock=600; bakeMsg(KITCHEN.burnt,'frown'); $('bakeBtn').textContent=KITCHEN.bakeStart } }
+  if(!bake.open)return;
+  if(bake.shakeT>0){ bake.shakeT-=dt; if(bake.shakeT<=0){ bake.shake=-1; const el=document.querySelector('#bakeSlots .nope'); if(el)el.classList.remove('nope') } }
+  if(bake.state==='oven'){ bake.t+=dt; const m=Math.min(BAKE.TARGET,bake.t/BAKE.OVEN_MS*BAKE.TARGET); $('bakeStep').textContent=ovenClock(m); $('bakeStep').className='bstep timer';
+    if(Math.floor((bake.t-dt)/400)!==Math.floor(bake.t/400))sfx('beat');
+    if(bake.t>=BAKE.OVEN_MS){ sfx('ding'); bake.state='done'; bakeMsg(KITCHEN.perfect,'happy'); bakeRender(); $('bakeBtn').focus({preventScroll:true}) } }
   drawBakeArt();
 }
+// the picture over the card: the counter, filling up as the steps lock in (oven glowing, the bowl, eggs, flour, chocolate, the tray), then the oven
 function drawBakeArt(){
-  const c=$('bakeArt'), g=c.getContext('2d'), F=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}, s=stepNow();
-  F('#efe2c4',0,0,96,64); F('#e2d2ae',0,46,96,18);
-  const done=bakeSteps().slice(0,bake.i+(bake.state==='good'?1:0));
-  const bowl=(x,y)=>{ F('#c9d6e0',x,y,40,14); F('#a9b8c4',x+2,y+14,36,3); F('#8a99a6',x+6,y+17,28,2);   // mixing bowl, with what's in it so far
-    let lv=0; for(const d of done){ if(d.kind==='pour'){F(d.color,x+3,y+11-lv,34,2); lv+=2} if(d.kind==='count'){F('#f4c430',x+12,y+11-lv,4,2); F('#f4c430',x+22,y+11-lv,4,2)} }
-    if(done.some(d=>d.key==='stir')){F('#e0bf86',x+3,y+4,34,8); F('#ead0a0',x+6,y+5,12,2); F('#cfa86e',x+20,y+9,12,1)}
-    if(done.some(d=>d.key==='sprinkles'))for(let k=0;k<14;k++)F(['#e54b4b','#f4d35e','#4fbf73','#5fa8e8','#e54b7a'][k%5],x+5+(k*7)%30,y+4+(k*3)%7,2,1);
-    F('#dfe8ee',x,y,40,1) };
-  if(bake.state==='pour'||(bake.state==='good'&&s.kind==='pour')){
-    const x=8,top=6,h=52, k=h/s.max; F('#ffffff',x,top,24,h); F('#c9d6e0',x-1,top,1,h); F('#c9d6e0',x+24,top,1,h); F('#c9d6e0',x-1,top+h,26,1); F('#c9d6e0',x+25,top+8,4,2); F('#c9d6e0',x+28,top+8,2,14);
-    const a=Math.min(bake.amt||(bake.state==='good'?s.target:0),s.max); F(s.color,x,top+h-a*k,24,a*k); F('rgba(0,0,0,.08)',x,top+h-a*k,24,1);
-    for(let v=.25;v<s.max;v+=.25){const yy=Math.round(top+h-v*k); F('#7d8694',x,yy,v%1===0?8:4,1)}
-    for(let v=1;v<s.max;v++)pixText(g,String(v),x+10,Math.round(top+h-v*k)-2,'#7d8694');
-    const ty=Math.round(top+h-s.target*k); F(Math.floor(time/250)%2?'#e8a020':'#f4c430',x-3,ty,30,1); F('#e8a020',x-5,ty-1,2,3);   // the gold line
-    bowl(50,36);
-  } else if(bake.state==='count'||(bake.state==='good'&&s.kind==='count')){
-    bowl(50,36); for(let k=0;k<3;k++){const ex=10+k*12; if(k<bake.eggs){F('#ffffff',ex,40,9,3); F('#f4c430',ex+3,38,3,3)} else {F('#f6f0e2',ex+1,22,7,10); F('#e8dcc4',ex+1,30,7,2); F('#ffffff',ex+2,23,2,3)}}
-    if(bake.state==='good')for(let k=0;k<2;k++){F('#ffffff',10+k*12,40,9,3); F('#f4c430',13+k*12,38,3,3)}
-  } else if(bake.state==='rhythm'||(bake.state==='good'&&s.kind==='rhythm')){
-    bowl(28,30); const off=bake.bt%STIR.BEAT, beat=Math.floor(bake.bt/STIR.BEAT), ph=off/STIR.BEAT, good=bake.state==='good';
-    const ring=(rx,ry,col)=>{for(let a=0;a<64;a++){const t=a/64*Math.PI*2; F(col,Math.round(48+Math.cos(t)*rx),Math.round(31+Math.sin(t)*ry),1,1)}};
-    if(!good){ ring(22,7,'#c9a24a'); const k=1-ph; ring(22+k*22,7+k*12,`rgba(229,75,75,${.35+.65*ph})`) }   // the gold rim, and the red ring closing in on it
-    if(time-(bake.hitAt||-1e9)<160)ring(22,7,'#4fbf73');
-    const sw=good?Math.sin(time/120):Math.cos(Math.PI*(beat+ph)), sx=48+sw*11, sy=36;   // the spoon swings side to side, hitting each side on the beat
-    g.strokeStyle='#8a5a34'; g.lineWidth=2; g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx+sw*4+6,sy-24); g.stroke();
-    const p=Math.min(1,bake.stirs/s.taps); F('#c9d6e0',20,58,56,3); F('#4fbf73',20,58,56*p,3);
-  } else if(bake.state==='scoop'||(bake.state==='good'&&s.kind==='scoop')){
-    drawTray(F,bake.state==='good'?SCOOP.SPOTS.map(()=>true):bake.tray,0);
-    if(bake.state==='scoop'){ const x=Math.round(bake.sx);
-      F('#9aa3b0',x+4,8,10,2); F('#7d8694',x+12,7,6,3);                                  // the scoop's handle
-      F('#b9c1cb',x-5,10,11,6); F('#9aa3b0',x-4,15,9,2); if(!bake.drop)doughBall(F,x,11)
-      F('rgba(43,34,54,.25)',x,20,1,22);                                                  // a little guide line down to the tray
-      if(bake.drop){const k=bake.drop.t/220, dx=SCOOP.SPOTS[bake.drop.i]; doughBall(F,dx,16+k*(SCOOP.Y-10))} }
-    const n=bake.tray.filter(Boolean).length, p=bake.state==='good'?1:n/s.balls; F('#c9d6e0',20,60,56,2); F('#4fbf73',20,60,56*p,2);
-  } else if(bake.state==='chips'||(bake.state==='good'&&s.kind==='chips')){
-    const want=shapeCells(bake.shape), good=bake.state==='good', on=good?want:bake.chips;
-    // the recipe card, top left: the pattern to copy
-    F('#fffdf6',3,6,26,30); F('#e8e2d6',3,35,26,1); F('#c64b3d',3,6,26,2);
-    for(let i=0;i<25;i++){const x=6+(i%5)*4, y=11+(i/5|0)*4; F(want.has(i)?'#5a3220':'#efe6d2',x,y,3,3)}
-    // the big cookie (dough for now)
-    const {cx,cy}=CHIP_GRID, R0=27; for(let y=-R0;y<=R0;y++){const w=Math.round(Math.sqrt(R0*R0-y*y)); F(y>R0-4?'#cfa86e':'#e0bf86',cx-w,cy+y,w*2,1)}
-    F('#ead0a0',cx-16,cy-21,14,2); F('#ead0a0',cx-20,cy-17,6,2);
-    for(let i=0;i<25;i++){const {x,y}=chipXY(i);
-      if(on.has(i)){F('#3a1f12',x-2,y-1,5,3); F('#5a3220',x-1,y-2,3,4); F('#7a4a30',x-1,y-2,1,1)}
-      else F('#cda068',x-1,y-1,2,2) }
-    if(!good&&Math.floor(time/300)%2){const {x,y}=chipXY(bake.cur); F('#e8a020',x-4,y-4,9,1); F('#e8a020',x-4,y+4,9,1); F('#e8a020',x-4,y-4,1,9); F('#e8a020',x+4,y-4,1,9)}
-  } else if(bake.state==='stir'||(bake.state==='good'&&s.kind==='stir')){
-    if(s.shake){ drawTray(F,SCOOP.SPOTS.map(()=>true),bake.state==='good'?s.taps:bake.stirs); const sx=44+Math.sin(bake.stirs*1.7)*20; F('#f2efe6',sx,4,10,14); F('#c8322b',sx,2,10,3);   // the shaker, over the tray
-      for(let k=0;k<4&&bake.state!=='good';k++)F(['#e54b4b','#f4d35e','#4fbf73','#5fa8e8'][k],sx+2+k*2,20+((time/60+k*5)%18),1,2) }
-    else { bowl(28,30); const ang=bake.stirs*.9+(bake.state==='good'?time/200:0), sx=48+Math.cos(ang)*10, sy=36+Math.sin(ang)*3;
-      g.strokeStyle='#8a5a34'; g.lineWidth=2; g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx+10,sy-22); g.stroke() }
-    const p=Math.min(1,bake.stirs/s.taps); F('#c9d6e0',20,58,56,3); F('#4fbf73',20,58,56*p,3);
-  } else { // the oven
+  const c=$('bakeArt'), g=c.getContext('2d'), F=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}, on=k=>{ const i=bake.order.indexOf(k); return i>=0&&(bake.locked[i]||bake.state!=='order') };
+  F('#efe2c4',0,0,96,64); F('#e2d2ae',0,46,96,18); F('#c9975e',0,44,96,3); F('#dcae74',0,44,96,1);
+  if(bake.state==='oven'||bake.state==='done'){   // the oven, door glass glowing, the cookies browning
+    const k=bake.state==='done'?1:Math.min(1,bake.t/BAKE.OVEN_MS);
     F('#9aa3b0',14,4,68,56); F('#7d8694',14,4,68,6); for(let x=20;x<78;x+=8)F('#2b2f36',x,6,3,2);
-    F('#1d2026',22,16,52,30); const m=bake.state==='baking'?ovenMin():bake.state==='done'?BAKE.TARGET:(bake.burntAt||0);
-    const glow=bake.state==='baking'?.35+.1*Math.sin(time/120):0; F(`rgba(255,140,40,${glow})`,22,16,52,30);
-    const col=m<6?'#ead6a6':m<9.5?'#e3bd78':m<=10.5?'#c98a3a':m<12?'#8a5a2a':'#3a2a1e';
-    F('#8a8f9a',26,38,44,2); for(let k=0;k<4;k++){F(col,28+k*10,32,8,6); F('#5a3220',30+k*10,34,1,1); F('#5a3220',33+k*10,33,1,1);
-      if(have.sprinkles){F('#e54b7a',29+k*10,32,1,1); F('#5fa8e8',32+k*10,35,1,1); F('#f4d35e',34+k*10,32,1,1)}}
+    F('#1d2026',22,16,52,30); F(`rgba(255,140,40,${bake.state==='done'?.15:.3+.1*Math.sin(time/120)})`,22,16,52,30);
+    const col=k<.4?'#ead6a6':k<.8?'#e3bd78':'#c98a3a';
+    F('#8a8f9a',26,38,44,2); for(let n=0;n<4;n++){F(col,28+n*10,32,8,6); F('#5a3220',30+n*10,34,1,1); F('#5a3220',33+n*10,33,1,1); if(have.sprinkles){F('#e54b7a',29+n*10,32,1,1); F('#5fa8e8',32+n*10,35,1,1); F('#f4d35e',34+n*10,32,1,1)}}
     F('#c3c9d2',22,14,52,1); F('#c3c9d2',30,50,36,2);
-  }
+    if(bake.state==='done'&&Math.floor(time/250)%2){F('#ffffff',20,10,1,3); F('#ffffff',19,11,3,1); F('#ffffff',76,20,1,3); F('#ffffff',75,21,3,1)}
+    return }
+  // the oven, small, at the back right: its light comes on once it's preheating
+  F('#9aa3b0',70,8,24,36); F('#7d8694',70,8,24,3); F('#1d2026',73,16,18,14); if(on('preheat')){F('rgba(255,140,40,.45)',73,16,18,14); F('#ff7a2a',90,10,2,1)} F('#c3c9d2',75,32,14,1);
+  // the mixing bowl, and what's in it
+  const bx=6, by=26; F('#c9d6e0',bx,by,40,14); F('#a9b8c4',bx+2,by+14,36,3); F('#8a99a6',bx+6,by+17,28,1);
+  if(on('cream')){F('#f4e3a1',bx+3,by+8,34,4); F('#fbfbf7',bx+6,by+7,12,1)}
+  if(on('eggs')){F('#f4c430',bx+12,by+6,4,2); F('#f4c430',bx+22,by+6,4,2)}
+  if(on('flour')){F('#e0bf86',bx+3,by+3,34,9); F('#ead0a0',bx+6,by+4,12,2); F('#cfa86e',bx+20,by+9,12,1)}
+  if(on('chips'))for(let n=0;n<9;n++)F('#5a3220',bx+5+(n*7)%30,by+4+(n*3)%7,2,2);
+  F('#dfe8ee',bx,by,40,1);
+  if(!on('cream')){ F('#f4e3a1',10,16,9,6); F('#e8d48a',10,21,9,1); F('#fbfbf7',24,12,9,10); F('#e6e1d6',24,12,9,2) }   // butter and the sugar bag, waiting
+  if(!on('eggs'))for(let n=0;n<2;n++){F('#f6f0e2',37+n*7,15,6,8); F('#ffffff',38+n*7,16,2,3)}
+  if(!on('flour')){F('#f3eadb',50,8,12,16); F('#d9cdb4',50,8,12,2); pixText(g,'F',54,14,'#b9a888')}
+  // the tray, once the dough's scooped (sprinkles on top if they're in)
+  if(on('scoop')){ F('#8a96a6',48,46,44,9); F('#b9c4d0',48,46,44,1); F('#f6efe0',50,47,40,6);
+    for(let n=0;n<4;n++){ const x=54+n*10; F('#e0bf86',x-3,48,7,4); F('#ead0a0',x-2,48,3,1); F('#5a3220',x,50,1,1); if(on('sprinkles')){F('#e54b7a',x-2,48,1,1); F('#5fa8e8',x+1,49,1,1); F('#f4d35e',x+2,48,1,1)} } }
 }
-$('bakeBtn').addEventListener('pointerdown',e=>{e.preventDefault(); bakePress()});
-['pointerup','pointerleave','pointercancel'].forEach(t=>$('bakeBtn').addEventListener(t,bakeRelease));
+$('bakeBtn').addEventListener('click',e=>{ e.preventDefault(); bakePress() });
 $('bakeAlt').onclick=bakeAltPress;
-// tap a spot on the big cookie to place (or pick up) a chip
-$('bakeArt').addEventListener('pointerdown',e=>{ if(bake.state!=='chips')return; e.preventDefault(); const c=$('bakeArt'), r=c.getBoundingClientRect(), b=c.clientLeft;
-  const i=chipAt((e.clientX-r.left-b)*c.width/c.clientWidth,(e.clientY-r.top-c.clientTop)*c.height/c.clientHeight); if(i>=0)chipToggle(i) });
-// a round little ball of dough sitting at (x, bottom)
-function doughBall(F,x,b){ F('#e0bf86',x-2,b-7,5,1); F('#e0bf86',x-3,b-6,7,1); F('#e0bf86',x-4,b-5,9,4); F('#cfa86e',x-4,b-1,9,1); F('#ead0a0',x-2,b-6,3,1); F('#ead0a0',x-3,b-5,2,1); F('#5a3220',x+1,b-4,1,1); F('#5a3220',x-2,b-2,1,1) }
-// the tray of dough balls (sprinkles: how many shakes so far)
-function drawTray(F,filled,sprinkles){
-  F('#8a96a6',4,SCOOP.Y-2,88,12); F('#b9c4d0',4,SCOOP.Y-2,88,1); F('#6c7a8a',4,SCOOP.Y+9,88,1); F('#f6efe0',6,SCOOP.Y,84,8);   // a baking sheet with parchment
-  SCOOP.SPOTS.forEach((x,i)=>{ if(filled[i])doughBall(F,x,SCOOP.Y+6); else {F('#e2d6bf',x-4,SCOOP.Y+1,9,5); F('#f6efe0',x-3,SCOOP.Y+2,7,3)} });
-  for(let k=0;k<sprinkles*3;k++){const x=SCOOP.SPOTS[k%6]; F(['#e54b4b','#f4d35e','#4fbf73','#5fa8e8','#e54b7a'][k%5],x-3+(k*7)%7,SCOOP.Y+1+(k*3)%4,1,1)}
-}
 addEventListener('keydown',e=>{ if(!bake.open)return;
-  if(['Space','Enter'].includes(e.code)){ if(document.activeElement===$('bakeAlt'))return; e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat)bakePress() }
-  else if(bake.state==='chips'&&KEYMAP[e.code]){ e.preventDefault(); e.stopImmediatePropagation(); const d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[KEYMAP[e.code]]; chipMove(...d) }
-  else if(e.code!=='Tab'){ e.preventDefault(); e.stopImmediatePropagation() } },true);
-addEventListener('keyup',e=>{ if(bake.open&&['Space','Enter'].includes(e.code))bakeRelease() },true);
+  const inOrder=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#bakeOrder');
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)||KEYMAP[e.code]){   // arrows step through the buttons
+    e.preventDefault(); e.stopImmediatePropagation(); const all=[...document.querySelectorAll('#bake button')].filter(b=>!b.disabled&&!b.hidden&&b.offsetParent), i=all.indexOf(document.activeElement), d=['ArrowUp','ArrowLeft'].includes(e.code)||['up','left'].includes(KEYMAP[e.code])?-1:1;
+    if(all.length)all[(i+d+all.length)%all.length].focus({preventScroll:true}); return }
+  if(['Space','Enter'].includes(e.code)){ e.stopImmediatePropagation(); if(inOrder||document.activeElement===$('bakeAlt')||document.activeElement===$('bakeBtn'))return;   // (a focused button clicks itself)
+    e.preventDefault(); if(!e.repeat)bakePress(); return }
+  if(e.code!=='Tab'){ e.preventDefault(); e.stopImmediatePropagation() } },true);
 
 // ---------- the party: Alex hugs Joe, everyone talks, the crown, then THE COOKIE DANCE ----------
-const PARTY={WALK:1300, HUG:2600, BEAT:420};
+const PARTY={WALK:1300, HUG:2600, BEAT:420, LOOPS:3};   // the dance is 8 beats, done LOOPS times before the credits roll
+// THE COOKIE DANCE: everyone in the kitchen, Joe and Alex side by side in front of the table, three times through; then the credits
+function startCookieDance(){ kit.dance=true; kit.danceAt=time; kit.danceLeft=PARTY.BEAT*8*PARTY.LOOPS; paused=true; prompt.hidden=true; closeDialog();
+  P.x=124; P.y=140; P.dir='down'; kit.alex={x:100,y:140}; playMusic() }
 // first, the taste test: Ethan (designated grill master) and Maureen (a very precise baker) try one. Everyone holds their breath.
 const TASTE={WALK:1200, NERVOUS:2800, SPOT:{Ethan:{x:92,y:128}, Maureen:{x:132,y:128}}};
 function startParty(){
@@ -435,14 +378,15 @@ SCENES.kitchen={ place:KITCHEN.place, music:()=>kit.dance?'jingle':'kitchen',
   ambient(dt){ bakeTick(dt); tasteTick(dt); partyTick(dt);
     for(const p of kit.confetti){p.y+=p.v*dt; p.x+=Math.sin((time+p.y*30)/400)*.2; if(p.y>170){ if(kit.party&&kit.confetti.length<140){p.y=-4;p.x=Math.random()*224} else p.dead=true }}
     kit.confetti=kit.confetti.filter(p=>!p.dead);
-    if(kit.crownT>0){ kit.crownT-=dt; if(kit.crownT<=0){ have.crown=true; save(); sfx('crown'); kit.dance=true; kit.danceAt=time; playMusic(); setTimeout(finalNote,PARTY.BEAT*16) } } },
+    if(kit.crownT>0){ paused=true; prompt.hidden=true; kit.crownT-=dt; if(kit.crownT<=0){ have.crown=true; save(); sfx('crown'); startCookieDance() } }
+    if(kit.dance&&kit.danceLeft>0){ paused=true; prompt.hidden=true; kit.danceLeft-=dt; if(kit.danceLeft<=0){ kit.dance=false; stopMusic(); finalNote() } } },   // the dance plays out (nobody can wander off), THEN the credits
   drawPlayer(x,y){ const m=danceMove(-1); if(kit.dance&&m.dir)P.dir=m.dir; const X=x+m.dx, Y=y+m.dy; drawPlayer(X,Y);
     if(kit.crownT>0){const t=Math.min(1,(1-kit.crownT/1600)*1.4); drawCrown(X,Y-25-(1-t)*60)} else if(have.crown)drawCrown(X,Y-25);
     if(m.cookie)drawCookie(X+7,Y-20) },
   solids:[R(78,104,68,14), R(194,104,24,10), R(6,52,16,6)],
   entries:{start:{x:112,y:152,dir:'up'}, fromDoor:{x:112,y:154,dir:'up'}},
   leave(){ stopMusic(); $('caption').hidden=true },
-  enter(){ kit.party=!!have.baked; kit.dance=!!have.crown; kit.danceAt=time; if(kit.dance)playMusic(); if(have.baked){const A=CROWD.find(c=>c.name==='Alex'); kit.alex={x:104,y:135}} },
+  enter(){ kit.party=!!have.baked; kit.dance=false; kit.danceLeft=0; if(have.baked)kit.alex={x:100,y:140} },   // (the dance only happens once, right before the credits)
   ents(list){list.push({y:118,draw:drawTable},{y:114,draw:drawXmasTree});
     if(allIn()||have.baked)CROWD.forEach((c,i)=>{ if(c.needs&&!have[c.needs])return; const pos=(c.name==='Alex'&&kit.alex)?kit.alex:(kit.tasters&&kit.tasters[c.name])||c;
       if(kit.taste&&kit.tasters&&kit.tasters[c.name]&&kit.taste.phase!=='walk'){const chew=kit.taste.phase==='nervous'&&Math.floor(time/160)%2; list.push({y:pos.y,draw:()=>{c.draw(pos.x,pos.y,'down'); if(c.name==='Ethan')drawEthan(pos.x,pos.y,'down',chew); else drawMaureen(pos.x,pos.y,'down',chew); drawCookie(pos.x+6,pos.y-12)}}); return}

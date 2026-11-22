@@ -555,32 +555,31 @@ const KITCHEN = {place:'Home', speaker:'Your kitchen',
          Margie:"I brought the milk.", Brian:"Nice kitchen. Very chill in here.", Logan:"I checked your yard. No clovers. Great cookies though.", Ethan:"Grill's preheating. Just in case.", Maureen:"Did you weigh the flour, or scoop it? ...Either way, dear. It smells wonderful.", Jackie:"You figured out the snacks. Proud of you. Don't make it weird.", 'Trail John':"Flour made it all fifty kilometers.", Viking:"SKOL! When do we eat?"},
   // the baking card: one step per ingredient, in recipe order. target and tol are in cups.
   bakeTitle:"Bake the cookies",
-  // Alex is your baking helper: she talks you through every step (her lines are the hint, good, and the oops lines below)
-  steps:[
-    {key:'butter',   name:'Butter',          kind:'pour', target:1,    label:'1 cup',   max:1.5, rate:.5,  tol:.08, color:'#f4e3a1', hint:"Butter first. One cup. Let go right on the gold line.", good:"One cup of Keelan's butter. Perfect."},
-    {key:'sugar',    name:'Sugar',           kind:'pour', target:.75,  label:'¾ cup',   max:1.5, rate:.45, tol:.07, color:'#fbfbf7', hint:"Now the sugar from Fargo. Three quarters of a cup.", good:"Three quarters. Lil Q would be proud."},
-    {key:'eggs',     name:'Eggs',            kind:'count',target:2,    label:'2 eggs',                                   hint:"Two eggs. Crack them in, then tell me when you're done.", good:"Two eggs, no shells. Look at you."},
-    {key:'flour',    name:'Flour',           kind:'pour', target:2.25, label:'2¼ cups', max:3,   rate:.9,  tol:.12, color:'#f3eadb', hint:"Flour. Two and a quarter cups. It pours fast, careful.", good:"Two and a quarter. The Vikings' flour made it."},
-    {key:'scoop',    name:'Scoop the dough', kind:'scoop', balls:6,                                                      hint:"Scoop it onto the tray. Tap when the scoop is over a spot.", good:"Six perfect little dough balls. Evenly spaced!"},
-    {key:'chocolate',name:'Chocolate chips', kind:'chips',                                                               hint:"Now the heist chocolate. Press the chips into the big one for Joe, just like the card.", good:"Worth every searchlight."},
-    // only if you found Brian (needs: 'sprinkles')
-    {key:'sprinkles',name:"Brian's sprinkles", kind:'stir', taps:6, needs:'sprinkles', shake:true,                            hint:"Ooh, Brian's sprinkles! Shake some on top.", good:"So festive. Brian would say 'nice.'"},
+  // Put the recipe in order: the steps come shuffled; tap them first to last, then check. Alex helps.
+  // recipe: the steps IN THE RIGHT ORDER. text = what's on the card (keep it short); nudge = Alex's hint when that spot is still wrong.
+  // (the sprinkles step only shows up if you found Brian)
+  recipe:[
+    {key:'preheat',  text:"Preheat the oven",            nudge:"Oven first, always. It needs time to get hot."},
+    {key:'cream',    text:"Cream the butter and sugar",  nudge:"Keelan's butter and the Fargo sugar get beaten together before anything else goes in the bowl."},
+    {key:'eggs',     text:"Beat in the eggs",            nudge:"Eggs go in right after the butter and sugar."},
+    {key:'flour',    text:"Mix in the flour",            nudge:"The flour goes in once the wet stuff is mixed."},
+    {key:'chips',    text:"Stir in the chocolate",       nudge:"The heist chocolate goes in once the dough's made."},
+    {key:'scoop',    text:"Scoop the dough onto a tray", nudge:"Dough onto the tray right before it goes in the oven."},
+    {key:'sprinkles',text:"Shake on Brian's sprinkles",  nudge:"Sprinkles on top of the dough balls, just before baking.", needs:'sprinkles'},
+    {key:'bake',     text:"Bake for 10 minutes",         nudge:"Baking comes after everything's on the tray."},
+    {key:'cool',     text:"Let them cool",               nudge:"Last thing: let them cool. (Or burn your mouth. Joe's choice.)"},
   ],
-  pourHold:"Hold to pour",
-  tooMuch:"Whoa, way too much. Scoop it out and try again.", tooLittle:"Not quite enough. Dump it back and try again.", spilled:"Joe. It's everywhere. Again!",
-  eggTap:"Crack an egg", eggDone:"That's enough", eggMany:"That's a lot of eggs. Keelan is crying. Start the eggs over.", eggFew:"We need one more.",
-  stirTap:"Stir!",
-  // stirring to the beat
-  offBeat:"Off the beat! Wait for the ring to hit the bowl.",
-  // scooping onto the tray
-  scoopTap:"Drop it", scoopMiss:"Missed the spot! Scoop it back up and try again.", scoopTaken:"There's already one there. Find an empty spot.",
-  // pressing chips in a pattern: one shape is picked at random for each tray
-  chipTap:"Place chip", chipClear:"Start over", chipWrong:"Hmm, that doesn't match the card. Tap a chip to pick it back up.",
-  shapes:{heart:"a heart", joe:"a J for Joe", star:"a star", smile:"a smiley face"},
-  chipCard:"Make {shape}.",
+  orderHint:"Put the recipe in order! Tap the steps from first to last, then check it.",
+  orderStep:"{n} of {of} right",           // the line over the picture
+  nextSlot:"tap a step...",                // in the next empty spot on the card
+  allPlaced:"That's all of them. Check it?",
+  check:"Check the recipe", clear:"Put them back",
+  fillFirst:"Fill in every step first.",
+  someRight:"{n} in the right spot!", noneRight:"Hmm, none of those are right yet.",   // then her hint for the first spot that's still wrong
+  firstTry:"First try?! Okay, recipe genius.", allRight:"That's it! That's the recipe.",
+  bakeStart:"Into the oven!", baking:"Baking...", ovenWait:"Ten minutes. Don't open the door. DON'T open the door.",
+  perfect:"Golden brown. PERFECT. Come here, you.",
   next:"Next",
-  bakeHint:"Into the oven. Ten minutes. Pull them right at 10:00, golden, not burnt.", bakeStart:"Put them in", bakeOut:"Take them out",
-  raw:"Still raw in the middle! New tray, try again.", burnt:"Burnt. Lars is already opening a window. New tray!", perfect:"Golden brown. PERFECT. Come here, you.",
   // the party, in order. [speaker, line] (or [speaker, line, portrait] to borrow someone's face)
   // the taste test: Ethan (Joe's brother) and Maureen (Joe's mom) try the first cookie. Everyone's nervous.
   tasteBefore:[['Ethan',"As grill master, I require being the second opinion on the cookie taste test."],

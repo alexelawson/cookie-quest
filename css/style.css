@@ -469,3 +469,29 @@ h1::before,h1::after{content:'✦';color:var(--berry);font-size:.6em;vertical-al
 .wkrow{gap:6px;margin:2px 0;width:100%}
 .wkbtn{flex:1;min-width:0;padding:8px 4px;font-size:.9rem}
 .wkrow .wkbtn[data-key^="Arrow"]{font-size:1.4rem;padding:8px 0}
+
+/* the recipe-order card: numbered spots on lined paper, the shuffled steps below as little cards */
+#bake.ordering #bakeArt{width:144px;height:96px}
+#bakeOrder{width:100%;display:flex;flex-direction:column;gap:6px}
+#bakeSlots{list-style:none;margin:0;padding:4px 6px;background:#fffdf6;border:2px solid var(--ink);border-radius:6px;box-shadow:inset 0 3px 0 #c64b3d;display:grid;gap:2px}
+#bakeSlots li{margin:0}
+.bslot{width:100%;display:flex;align-items:center;gap:8px;min-height:24px;padding:2px 6px;border:0;border-bottom:1px dashed #d9cdb4;background:none;font:inherit;font-size:.82rem;color:var(--ink);text-align:left;cursor:pointer;border-radius:4px}
+.bslot:hover:not(:disabled),.bslot:focus-visible{background:#fbe9c8}
+.bslot:disabled{cursor:default}
+.bslot.empty .btxt{color:#b9a888;font-style:italic}
+.bslot.ok{background:#e3f4e1;color:#235c2f}
+.bnum{font-family:var(--pixel);font-size:.8rem;color:#c64b3d;min-width:1.2em}
+.btxt{flex:1}
+.bchk{color:#2f8a4a;font-weight:700}
+.bslot.nope{animation:bnope .45s}
+@keyframes bnope{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+#bakePile{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:6px}
+.bcardstep{font:inherit;font-size:.78rem;padding:5px 9px;border:2px solid var(--ink);border-radius:6px;background:#f6e7c8;color:var(--ink);box-shadow:0 2px 0 var(--ink);cursor:pointer}
+.bcardstep:hover,.bcardstep:focus-visible{background:#ffe9a8;transform:translateY(-1px)}
+.bcardstep:active{transform:translateY(1px);box-shadow:0 1px 0 var(--ink)}
+#bakeBtn:disabled{opacity:.5;cursor:default}
+#bakeBtn.ready{animation:bpulse 1s infinite}
+@keyframes bpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#bake.ordering .bcard{width:min(100%,460px)}
+/* on a phone the game screen is too short for a nine-step card: the recipe takes the whole phone screen instead */
+@media (max-width:520px){ #bake.ordering{position:fixed;inset:0;z-index:40;border-radius:0;align-items:flex-start;padding:8px} #bake.ordering .bcard{width:100%} #bake.ordering #bakeArt{width:120px;height:80px} .bslot{min-height:22px;font-size:.8rem} .bcardstep{font-size:.76rem;padding:5px 8px} }
