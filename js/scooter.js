@@ -74,11 +74,35 @@ function drawTopScooter(x,y,dir,deck){ const F=(c,dx,dy,w,h)=>{ctx.fillStyle=c;c
   if(dir==='left'||dir==='right'){ const f=dir==='right'?1:-1; F('#1d1d22',-8,-1,3,3); F('#1d1d22',6,-1,3,3); F(deck,-6,-1,12,2); F('#9aa0aa',f>0?5:-6,-4,1,4); F('#1d1d22',f>0?4:-7,-5,3,1) }
   else { F('#1d1d22',-1,-7,3,3); F('#1d1d22',-1,3,3,3); F(deck,-1,-5,2,9); F('#1d1d22',-3,dir==='up'?-7:4,7,1) }
 }
+// a checkpoint: a big painted circle on the road with its number in it, and a flag. The next one glows gold and pulses; the ones
+// you've done turn green with a check; the ones still to come are plain white
 function drawCheckpoint(cp,i){
-  const next=i===race.cp, done=i<race.cp, x=cp.x, y=cp.y, F=(c,dx,dy,w,h)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)+dx,Math.round(y)+dy,w,h)}, on=Math.floor(time/250)%2;
-  if(next){ ctx.strokeStyle=on?'rgba(255,216,77,.95)':'rgba(255,255,255,.7)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,RACE.CP_R-3,0,Math.PI*2); ctx.stroke() }   // a ring on the road
-  F('#5f6676',10,-18,1,18); F(done?'#7f8692':'#ffffff',11,-18,8,6); if(!done)for(let k=0;k<4;k++)F('#1d1d22',11+k*2,-18+(k%2)*3,2,3);   // a checkered flag on a pole
-  F(done?'#5f6676':next?'#c8322b':'#2b2f3a',6,-26,11,8); pixText(ctx,String(i+1),10,-25,'#ffffff');
+  const next=i===race.cp, done=i<race.cp, x=Math.round(cp.x), y=Math.round(cp.y), F=(c,dx,dy,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x+dx,y+dy,w,h)}, on=Math.floor(time/250)%2;
+  const col=done?'#4fbf73':next?(on?'#ffd84d':'#fff3a8'):'#ffffff';
+  ctx.fillStyle=done?'rgba(79,191,115,.22)':next?'rgba(255,216,77,.28)':'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(x,y,RACE.CP_R,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=col; ctx.lineWidth=2; ctx.setLineDash(next?[]:[3,3]); ctx.beginPath(); ctx.arc(x,y,RACE.CP_R-1+(next&&on?1:0),0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+  if(done){ F(col,-4,0,2,2); F(col,-2,2,2,2); F(col,0,0,2,2); F(col,2,-2,2,2); F(col,4,-4,2,2) }
+  else { ctx.save(); ctx.translate(x-4,y-5); ctx.scale(2,2); pixText(ctx,String(i+1),0,0,next?'#1d1d22':'rgba(255,255,255,.8)'); ctx.restore() }
+  F('#5f6676',RACE.CP_R-2,-22,1,22); F(done?'#4fbf73':next?'#ffd84d':'#ffffff',RACE.CP_R-1,-22,9,6); if(!done)for(let k=0;k<4;k++)F('#1d1d22',RACE.CP_R-1+k*2,-22+(k%2)*3,2,3);   // and a flag on a pole
+  if(next){ const b=Math.round(Math.sin(time/160)*2); F('#1d1d22',-5,-RACE.CP_R-13+b,11,8); F('#ffd84d',-4,-RACE.CP_R-12+b,9,6); pixText(ctx,'GO',-3,-RACE.CP_R-11+b,'#1d1d22') }   // a bouncing GO tag over the next one
+}
+// the course, painted on the roads: chevrons along Lil Q's line, sliding the way you race
+const RACE_LOOP=[{x:330,y:180},...Q_PATH.slice(1)];
+function drawCourse(){
+  const len=k=>Math.hypot(RACE_LOOP[k+1].x-RACE_LOOP[k].x,RACE_LOOP[k+1].y-RACE_LOOP[k].y), off=(time/40)%18;
+  for(let k=0;k<RACE_LOOP.length-1;k++){ const A=RACE_LOOP[k], B=RACE_LOOP[k+1], L=len(k), ux=(B.x-A.x)/L, uy=(B.y-A.y)/L;
+    for(let d=off;d<L;d+=18){ const x=A.x+ux*d, y=A.y+uy*d;
+      ctx.fillStyle='rgba(95,216,232,.55)'; for(let j=0;j<4;j++){ const bx=x-ux*j, by=y-uy*j; ctx.fillRect(Math.round(bx-uy*j)-1,Math.round(by+ux*j)-1,2,2); ctx.fillRect(Math.round(bx+uy*j)-1,Math.round(by-ux*j)-1,2,2) } } } }
+// a little map of the whole course in the top right corner: the route, the numbered checkpoints, Joe (red) and Lil Q (orange)
+function drawRaceMap(){
+  const S=1/8, W=Math.round(FW*S), H=Math.round(FH*S), X=VW-W-5, Y=4, F=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+  F('#1d1420',X-2,Y-2,W+4,H+4); F('rgba(232,214,170,.92)',X,Y,W,H);
+  ctx.strokeStyle='#5f6676'; ctx.lineWidth=2; ctx.beginPath(); RACE_LOOP.forEach((p,k)=>k?ctx.lineTo(X+p.x*S,Y+p.y*S):ctx.moveTo(X+p.x*S,Y+p.y*S)); ctx.stroke();
+  F('#ffffff',X+351*S-1,Y+168*S,2,4); F('#1d1d22',X+351*S,Y+168*S,1,1); F('#1d1d22',X+351*S-1,Y+170*S,1,1);   // the finish
+  const on=Math.floor(time/250)%2;
+  RACE_CPS.forEach((c,i)=>{ const done=i<race.cp, next=i===race.cp; F('#1d1420',X+c.x*S-3,Y+c.y*S-3,7,7); F(done?'#4fbf73':next?(on?'#ffd84d':'#fff3a8'):'#ffffff',X+c.x*S-2,Y+c.y*S-2,5,5); if(!done)pixText(ctx,String(i+1),X+c.x*S-1,Y+c.y*S-2,'#1d1d22') });
+  F('#1d1420',X+race.qx*S-2,Y+race.qy*S-2,4,4); F('#e8742a',X+race.qx*S-1,Y+race.qy*S-1,2,2);
+  F('#1d1420',X+P.x*S-2,Y+P.y*S-2,5,5); F(on?'#ff4a3a':'#ffffff',X+P.x*S-1,Y+P.y*S-1,3,3);
 }
 function drawPad(p){ const F=(c,dx,dy,w,h)=>{ctx.fillStyle=c;ctx.fillRect(p.x+dx,p.y+dy,w,h)}, k=Math.floor(time/120)%3;
   F('rgba(232,116,42,.35)',-7,-7,14,14);
@@ -109,12 +133,12 @@ SCENES.scooter={ place:FARGO.place, music:'fargo',
     list.push({y:TOWER.y,draw:drawWaterTower},{y:THEATRE.y+THEATRE.h,draw:drawTheatreSign},{y:DEB.y,draw:()=>drawDeb(DEB.x,DEB.y)});
     EXIT_SIGNS.forEach(e=>list.push({y:e.y+18,draw:()=>drawExitSign(e)}));
     const b=STATIONS[0]; list.push({y:b.y+26,draw:()=>drawBike(b.x+43,b.y+12)});
-    RACE_CPS.forEach((cp,i)=>list.push({y:cp.y,draw:()=>drawCheckpoint(cp,i)}));
+    RACE_CPS.forEach((cp,i)=>list.push({y:cp.y-RACE.CP_R,flat:true,draw:()=>drawCheckpoint(cp,i)}));
     list.push({y:race.qy,draw:()=>{ drawTopScooter(race.qx,race.qy+1,race.qdir,'#e8742a'); drawBob(race.qx,race.qy) }});
     const lot=STATIONS[0].lot; list.push({y:lot.y+20,draw:()=>drawCar(lot.x+30,lot.y+14,'right',true)});   // the CR-V, parked at Lil Q's, with Alex cheering beside it
     list.push({y:lot.y+12,draw:()=>drawAlex(lot.x+8,lot.y+12-(race.cheerT>0&&Math.floor(time/180)%2?2:0),'happy')});
   },
-  under(){ STATIONS.forEach(drawSign); STATIONS.forEach(drawShopSign); RACE_PADS.forEach(drawPad);
+  under(){ STATIONS.forEach(drawSign); STATIONS.forEach(drawShopSign); drawCourse(); RACE_PADS.forEach(drawPad);
     for(let y=168;y<192;y+=3)for(let k=0;k<2;k++){ctx.fillStyle=(y/3+k)%2?'#ffffff':'#1d1d22'; ctx.fillRect(351+k*3,y,3,3)}   // the finish line across the road...
     for(let x=300;x<354;x+=3)for(let k=0;k<2;k++){ctx.fillStyle=(x/3+k)%2?'#ffffff':'#1d1d22'; ctx.fillRect(x,213+k*3,3,3)} },   // ...and across the back of her lot (where the shortcut comes in)
   over(){
@@ -128,6 +152,7 @@ SCENES.scooter={ place:FARGO.place, music:'fargo',
     if(race.cheerT>0&&race.cheer){ const lot=STATIONS[0].lot, t=('Alex: '+race.cheer).toUpperCase(), w=textW(t)+6, x=Math.max(2,Math.round(lot.x+8-w/2)), y=lot.y+26;   // (under her, over the shop roof, so it never covers the racers)   // Alex's cheer, in a bubble
       F('#1d2130',x-1,y-1,w+2,10); F('#ffffff',x,y,w,8); F('#ffffff',lot.x+7,y-2,3,2); pixText(ctx,t,x+3,y+1,'#c8322b') }
     const tf=ctx.getTransform(); ctx.setTransform(1,0,0,1,0,0);
+    drawRaceMap();
     if(race.phase==='count'){ const n=3-Math.floor(race.t/(RACE.COUNT/3)); ctx.save(); ctx.translate(VW/2-6,52); ctx.scale(3,3); pixText(ctx,String(Math.max(1,n)),0,0,'#ffd84d'); ctx.restore() }
     else if(race.phase==='go'&&race.t<700){ ctx.save(); ctx.translate(VW/2-10,52); ctx.scale(3,3); pixText(ctx,'GO',0,0,'#9be89b'); ctx.restore() }
     else if(race.phase==='done'){ const t=race.won?'YOU WIN':'LIL Q WINS'; ctx.save(); ctx.translate(VW/2-textW(t)*1.5,52); ctx.scale(3,3); pixText(ctx,t,0,0,race.won?'#ffd84d':'#ff8a8a'); ctx.restore() }

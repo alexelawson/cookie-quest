@@ -9,7 +9,7 @@ const helpers=()=>{window.T={
   lines:()=>{const l=[]; for(let i=0;i<20&&!dlg.hidden;i++){l.push($('dspeaker').textContent+': '+$('dtext').textContent); if(!T.btns().includes('Next')&&T.btns().length>1)break; [...$('dbtns').querySelectorAll('button')][0].click()} return l},
   run:(n)=>{for(let i=0;i<n;i++)update(16.7)},
   settle:()=>{for(let i=0;i<60;i++)update(16.7)},
-  enter:()=>{P.x=270;P.y=161;update(16.7);action();T.settle()},
+  enter:()=>{P.x=270;P.y=150;update(16.7);P.y=163;for(let i=0;i<60;i++)update(16.7);T.settle()},   // walk up to the CR-V: you get in and drive to Fargo
   walkTo:(x,y,max=800)=>{for(let i=0;i<max;i++){const dx=x-P.x,dy=y-P.y; if(Math.hypot(dx,dy)<2)break; for(const k in dirs)dirs[k]=false;
      if(dx>1)dirs.right=true;if(dx<-1)dirs.left=true;if(dy>1)dirs.down=true;if(dy<-1)dirs.up=true; update(16.7); if(!dlg.hidden)break} for(const k in dirs)dirs[k]=false; return Math.hypot(x-P.x,y-P.y)<3},
   at:(x,y)=>{P.x=x;P.y=y;update(16.7); return near&&near.label},
@@ -134,4 +134,8 @@ ok('L after baking: race Lil Q again; win and you\'re back on the road',r.btns.i
 // M. the way out of town still works, and the hen doesn't ride the scooter
 r=await p.evaluate(()=>{const x0=P.x; P.x=3;P.y=180; T.settle(); const left=scene===SCENES.world; scene=SCENES.scooter; have.gear={hen:1}; const hen=henEnt(); scene=SCENES.world; return {left,hen}});
 ok('M leave Fargo by the highway; no Grp on the scooter',r.left&&!r.hen,JSON.stringify(r));
+// after winning, the sugar goes in the basket and you're straight back on the main map (no driving out)
+await fresh({welcomed:true,fargoIntro:true,fargoStage:'race',raceHowTo:true}); r=await p.evaluate(()=>{T.enter(); lilQWins(); while(T.btns().includes('Next'))T.click('Next'); T.click(FARGO.thanks); return !$('reward').hidden});
+await p.click('#rewardArt',{force:true}); await p.waitForTimeout(900); await p.evaluate(()=>{ for(let k=0;k<12&&!dlg.hidden;k++)[...$('dbtns').querySelectorAll('button')][0].click(); if(!$('itemCard').hidden)$('itemBtn').click() }); await p.waitForTimeout(1200); r={card:r,...await p.evaluate(()=>({world:scene===SCENES.world,sugar:!!have.fargo}))};
+ok('Z win the race: take the sugar and you are back on the main map',r.card&&r.world&&r.sugar,JSON.stringify(r));
 console.log(R.join('\n')); console.log('page errors:',errs.length?errs:'none'); await b.close()})();

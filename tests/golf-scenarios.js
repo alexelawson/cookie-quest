@@ -83,4 +83,8 @@ ok('F walk out the EXIT at the bottom and you are back on the road (no button)',
 // the sixth hole: a dogleg par 4 (Margie explains), and every hole has a length in feet on its sign
 r=await p.evaluate(()=>{ golf.active=true; golf.hole=5; golfStartHole(); const hint=T.through().join(' '); const h=HOLES[5]; return {n:HOLES.length, par:h.par, hint, feet:HOLES.map(holeFeet), direct:Math.hypot(h.basket.x-h.tee.x,h.basket.y-h.tee.y)>GOLF.MAX} });
 ok('F six holes; the last is a dogleg par 4, too far to reach in one, and Margie says so',r.n===6&&r.par===4&&r.direct&&r.hint.includes('dogleg')&&r.feet.every(f=>f>=150&&f<=420),JSON.stringify(r));
+// after winning, take the milk and you're straight back on the main map
+await fresh(); r=await p.evaluate(()=>{ have.golfWon=true; goTo('golf','fromRoad'); T.run(60); talkMargie(); return !$('reward').hidden });
+await p.click('#rewardArt',{force:true}); await p.waitForTimeout(900); await p.evaluate(()=>{ for(let k=0;k<12&&!dlg.hidden;k++)[...$('dbtns').querySelectorAll('button')][0].click(); if(!$('itemCard').hidden)$('itemBtn').click() }); await p.waitForTimeout(1200); r={card:r,...await p.evaluate(()=>({world:scene===SCENES.world,milk:!!have.golf}))};
+ok('Z win the round: take the milk and you are back on the main map',r.card&&r.world&&r.milk,JSON.stringify(r));
 console.log(R.join('\n')); console.log('page errors:',errs.length?errs:'none'); await b.close()})();

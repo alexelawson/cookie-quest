@@ -338,7 +338,7 @@ function drawDeb(x,y){ const X=Math.round(x)-5, Y=Math.round(y)-18, F=(c,dx,dy,w
   if(!have.fargoPasta&&have.jackieAsked&&Math.floor(time/400)%2){ F('#ffffff',11,-9,7,7); F('#1d2130',14,-8,1,3); F('#1d2130',14,-4,1,1) }   // "!" once Jackie's asked for pasta
 }
 // back outside with Alex's snacks: Lil Q gives you the sugar
-function lilQWins(){ showDialog({place:FARGO.place,speaker:FARGO.bob,pages:FARGO.win,actions:[{label:FARGO.thanks,fn:()=>{closeDialog();backInTheCar();showReward('fargo')}}]}) }
+function lilQWins(){ showDialog({place:FARGO.place,speaker:FARGO.bob,pages:FARGO.win,actions:[{label:FARGO.thanks,fn:()=>{closeDialog();backInTheCar();showReward('fargo',()=>goTo('world','fromFargo'))}}]}) }
 const FARGO_TRIGGERS=[
   ...STATIONS.map(s=>({z:s.lot, label:FARGO.pullIn, act:pullIn})),
   {z:DINER.lot, label:FARGO.pullInDiner, act:pullInDiner},

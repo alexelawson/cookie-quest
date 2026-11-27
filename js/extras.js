@@ -15,7 +15,8 @@ const EXITS={
   city:   [{z:LADDER,          mark:{x:21,y:170,dir:'down'}, go:()=>goTo('vancouver','fromRoof')},
            {z:R(SKYLIGHT.x-4,SKYLIGHT.y+SKYLIGHT.h,SKYLIGHT.w+8,10), when:()=>heistStage()>=5&&!heist.lug&&!heist.dance, mark:{x:SKYLIGHT.x+12,y:SKYLIGHT.y+SKYLIGHT.h+12,dir:'down'}, go:()=>goTo('vancouver','fromRoof')}],   // once the heist is done (you come back in on this roof), the fire escape is a way out too   // down the ladder: back on the street by the elevator
   vancouver:[{z:R(134,0,20,7), go:()=>goTo('world','fromVancouver')}],
-  world:  [{z:R(70,212,16,38), mark:{x:78,y:209,dir:'down',text:''}, go:()=>goTo('vancouver','fromBridge')}],   // walk out onto the Lions Gate Bridge and you cross it (the sign over it already says VANCOUVER)
+  world:  [{z:R(70,212,16,38), mark:{x:78,y:209,dir:'down',text:''}, go:()=>goTo('vancouver','fromBridge')},   // walk out onto the Lions Gate Bridge and you cross it (the sign over it already says VANCOUVER)
+           {z:R(256,160,28,10), mark:{x:262,y:166,dir:'down',text:'TO FARGO'}, go:()=>goTo('fargo','fromHighway')}],   // walk up to the CR-V and you get in and drive to Fargo (same as the bridge: no button)   // walk out onto the Lions Gate Bridge and you cross it (the sign over it already says VANCOUVER)
 };
 let exitArmed=false;   // you have to step out of an exit before it works (so arriving next to one doesn't bounce you out)
 const sceneName=()=>Object.keys(SCENES).find(k=>SCENES[k]===scene);

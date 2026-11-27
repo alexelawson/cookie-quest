@@ -212,7 +212,7 @@ function golfRoundOver(){
   const won=you<j&&you<=m;
   const h=HOLES[0]; P.x=h.tee.x+30; P.y=h.tee.y-10;
   have.golfCard=`Joe ${fmt(you)} · Margie ${fmt(m)} · Jack ${fmt(j)}`;
-  if(won){ have.golfWon=true; save(); say([['',card],...GOLF_TEXT.win.map(t=>['Margie',t]),['Jack',GOLF_TEXT.jackWin]],()=>showReward('golf')) }
+  if(won){ have.golfWon=true; save(); say([['',card],...GOLF_TEXT.win.map(t=>['Margie',t]),['Jack',GOLF_TEXT.jackWin]],()=>showReward('golf',()=>goTo('world','fromGolf'))) }
   else say([['',card],['Margie',GOLF_TEXT.lose[0]]],()=>{ showDialog({place:GOLF_TEXT.place,speaker:'Margie',pages:['Another round?'],actions:[{label:GOLF_TEXT.again,fn:()=>{closeDialog();golfStartRound()}},{label:GOLF_TEXT.notYet,ghost:true,fn:closeDialog}]}) });
 }
 function golfRestart(){
@@ -225,7 +225,7 @@ function golfStartRound(){ Object.assign(golf,{active:true,practice:false,hole:0
 function talkMargie(){
   const T=GOLF_TEXT;
   if(have.golf){ const acts=[CLOSE]; if(have.baked)acts.unshift({label:REPLAY.golf,fn:()=>{closeDialog();golfHowTo(golfPracticeAsk)}}); return showDialog({place:T.place,speaker:'Margie',pages:[T.after],actions:acts}) }   // (replays once you've baked)
-  if(have.golfWon)return showReward('golf');
+  if(have.golfWon)return showReward('golf',()=>goTo('world','fromGolf'));
   showDialog({place:T.place,speaker:'Margie',pages:T.margieHello,actions:[{label:T.ready,fn:()=>{closeDialog();golfHowTo(golfPracticeAsk)}},{label:T.notYet,ghost:true,fn:closeDialog}]});
 }
 // instructions card, then the offer of a practice throw
