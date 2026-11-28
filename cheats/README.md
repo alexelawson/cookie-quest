@@ -39,7 +39,7 @@ Everything you need to finish The Great Cookie Quest. **Spoilers from here down.
 
 ### Fargo (sugar) · bottom right
 
-- Walk up to the CR-V on the main map (the TO FARGO arrow) and you drive in. Head to **Lil Q's**, the orange station on the right side of town.
+- Follow the green FARGO sign to the CR-V parked by the highway. Talk to Alex, get in, and drive down the highway off the bottom of the map. Coming home you drive back up; park at the top. Head to **Lil Q's**, the orange station on the right side of town.
 - **The scooter race:** two laps, three checkpoints each. Roads are fast, grass is slow, the dirt paths are shortcuts, and orange arrows on the road give a boost.
 - **The snack shop:** Alex wants **Ginger Ale** and **Mott's Berry Gummies**.
 - **Jackie** won't help until she gets plain pasta. Drive to the **diner** (top left of town) and ask Deb for "Plain pasta to go".

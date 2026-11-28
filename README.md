@@ -51,7 +51,7 @@ Answers, secrets and shortcuts are in **[`cheats/`](cheats/README.md)**. Spoiler
 | `js/birkie.js` | The ski race |
 | `js/vancouver.js` | The walk into Vancouver |
 | `js/city.js`, `lasergrid.js`, `confectioner.js`, `anagrams.js`, `larsgames.js` | The heist |
-| `js/fargo.js`, `scooter.js`, `lilqshop.js` | Fargo, the scooter race, the snack shop |
+| `js/fargo.js`, `fargoroad.js`, `scooter.js`, `lilqshop.js` | Fargo, the drive there, the scooter race, the snack shop |
 | `js/golf.js` | Disc golf |
 | `js/kitchen.js` | Baking and the party |
 | `js/people.js`, `jackc.js` | Jackie, Ethan, Maureen, Logan, Jack C |

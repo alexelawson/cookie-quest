@@ -603,6 +603,18 @@ const KITCHEN = {place:'Home', speaker:'Your kitchen',
 
 // ===================== VANCOUVER (the walk in: bridge, Stanley Park, downtown) =====================
 // The labels on the buttons, and what Joe reads when he looks at things. Change any of these.
+// the road to Fargo on the main map: the CR-V in the pull-off, Alex already in the passenger seat
+const FARGO_ROAD = {
+  sign:'FARGO', plaque:'TOO FAR TO WALK',            // the big green road sign (capitals only)
+  bubble:'ROAD TRIP?',                                 // Alex, from the car window, when Joe comes near (capitals only)
+  talk:'Talk to Alex',
+  ask:"Fargo?! It's WAY too far to walk. Get in, you drive. I'll do the music.",
+  again:"Back to Fargo? Lil Q will be thrilled. Probably. Hard to tell with her.",   // once the sugar's in the basket
+  getIn:'Get in and drive', notYet:'Not yet',
+  hint:'Drive down the highway!',                      // pops up once you're in (keep it short)
+  getOut:'Park and get out',
+};
+
 const VANCOUVER = {
   place:'Vancouver',
   elevator:'Enter here',                   // the button at the REALLY GOOD PHO door (the way up to the rooftops)

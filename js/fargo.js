@@ -193,7 +193,7 @@ function buildCar(into,withPeople){
   F('#fff3c4',23,3,1,2); F('#fff3c4',23,9,1,2); F('#d33b2f',0,3,1,2); F('#d33b2f',0,9,1,2);   // lights
   if(withPeople){   // seen through the glass roof: you driving (top), Alex riding shotgun (bottom)
     F('#4a5a70',7,3,7,8);
-    F('#b08355',10,3,3,3); F('#8d6440',10,3,1,3); F('#f0c6a0',13,4,1,1);
+    if(withPeople!=='alex'){ F('#b08355',10,3,3,3); F('#8d6440',10,3,1,3); F('#f0c6a0',13,4,1,1) }   // ('alex': just Alex, waiting in the passenger seat)
     F('#3b2416',10,8,3,3); F('#3b2416',8,8,2,3); F('#4e3020',8,9,1,1); F('#f2c9a5',13,9,1,1);
   }
   const carSprites=into; carSprites.right=base;
@@ -202,9 +202,9 @@ function buildCar(into,withPeople){
   carSprites.down=mk(14,24,x=>{x.translate(14,0);x.rotate(Math.PI/2);x.drawImage(base,0,0)});
   carSprites.up=mk(14,24,x=>{x.translate(0,24);x.rotate(-Math.PI/2);x.drawImage(base,0,0)});
 }
-buildCar(carSprites,true); buildCar(carSpritesEmpty,false);
+const carSpritesAlex={}; buildCar(carSprites,true); buildCar(carSpritesEmpty,false); buildCar(carSpritesAlex,'alex');
 function drawCar(x,y,dir=P.dir,parked=false){
-  const set=parked?carSpritesEmpty:carSprites, s=set[dir]||set.right, ox=Math.round(x-s.width/2), oy=Math.round(y-s.height/2);
+  const set=parked==='alex'?carSpritesAlex:parked?carSpritesEmpty:carSprites, s=set[dir]||set.right, ox=Math.round(x-s.width/2), oy=Math.round(y-s.height/2);
   ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(ox+1,oy+s.height-2,s.width-2,3);
   ctx.drawImage(s,ox,oy);
 }
@@ -338,7 +338,7 @@ function drawDeb(x,y){ const X=Math.round(x)-5, Y=Math.round(y)-18, F=(c,dx,dy,w
   if(!have.fargoPasta&&have.jackieAsked&&Math.floor(time/400)%2){ F('#ffffff',11,-9,7,7); F('#1d2130',14,-8,1,3); F('#1d2130',14,-4,1,1) }   // "!" once Jackie's asked for pasta
 }
 // back outside with Alex's snacks: Lil Q gives you the sugar
-function lilQWins(){ showDialog({place:FARGO.place,speaker:FARGO.bob,pages:FARGO.win,actions:[{label:FARGO.thanks,fn:()=>{closeDialog();backInTheCar();showReward('fargo',()=>goTo('world','fromFargo'))}}]}) }
+function lilQWins(){ showDialog({place:FARGO.place,speaker:FARGO.bob,pages:FARGO.win,actions:[{label:FARGO.thanks,fn:()=>{closeDialog();backInTheCar();showReward('fargo',homeFromFargo)}}]}) }
 const FARGO_TRIGGERS=[
   ...STATIONS.map(s=>({z:s.lot, label:FARGO.pullIn, act:pullIn})),
   {z:DINER.lot, label:FARGO.pullInDiner, act:pullInDiner},

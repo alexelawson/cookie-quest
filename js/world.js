@@ -20,7 +20,7 @@ const solids=[
   R(108,16,52,30),                                           // Brian's pond (he's out in his boat)
   R(0,170,70,118),R(86,170,78,118),R(70,250,16,38),
   R(164,262,20,8),R(200,262,22,8),R(174,236,5,4),R(206,236,5,4),R(212,192,4,4),   // the brook either side of the covered bridge; the two tapped maples; the Wylee Woods road sign            // Burrard Inlet, either side of the Lions Gate Bridge (and the far end of the bridge)
-  R(222,184,162,66),R(259,170,22,12),R(230,258,130,10),                              // downtown Fargo's buildings, the CR-V, the parked cars
+  R(356,178,22,30),R(225,200,68,4),R(290,200,4,86),R(320,212,64,4),R(268,190,3,8),R(330,201,15,7),   // the grain elevator, the wheat field's fence, the sunflowers, the FARGO sign's post
   ...[...trees,...pines,...woods].map(([x,y])=>R(x-3,y-3,6,4)),
 ];
 const triggers=[
@@ -133,46 +133,31 @@ const bg=document.createElement('canvas'); bg.width=WW; bg.height=WH;
   F('#2f7a4a',68,164,2,104); F('#4f9a68',68,164,1,104); F('#2f7a4a',86,164,2,104); F('#1f5a36',87,164,1,104);
   for(let y=166;y<268;y+=4){F('#1f5a36',68,y,2,1); F('#1f5a36',86,y,2,1)}
   F('#c9a46b',70,160,16,5);                                                                                                       // where it meets the road
-  // fargo: downtown Broadway, like the real thing. A brick sidewalk along the main road (the CR-V is parked there: that's the way in),
-  // then a row of old brick buildings facing you: a tan one with balconies, the Fargo Theatre in the middle (red brick, a row of
-  // arched windows, the teal FARGO marquee), and brick storefronts with green awnings.
-  // In front of them: a sidewalk with lamps and planters, then the street with cars parked on an angle.
-  F('#cdb978',220,170,164,118); soft(R(220,170,164,118),'#cdb978','lt');
-  const paver=(x,y,w,h)=>{F('#b56a52',x,y,w,h); for(let yy=y;yy<y+h;yy+=3)for(let xx=x+((yy-y)/3%2?2:0);xx<x+w;xx+=4)F('#a05a44',xx,yy,1,3); for(let yy=y+2;yy<y+h;yy+=3)F('#c47c62',x,yy,w,1)};
-  paver(222,166,162,16);                                                                     // the brick sidewalk along the main road
-  // building 1 (left): tan brick, three floors of windows, little balconies
-  {const x=222, y=184, w=32, h=66; F('#c9b48a',x,y,w,h); for(let yy=y+2;yy<y+h;yy+=3)F('#b9a47a',x,yy,w,1); F('#8a7a5a',x,y,w,2); F('#e2d4b0',x,y+2,w,1);
-   for(let r=0;r<3;r++)for(let c=0;c<3;c++){const wx=x+3+c*10, wy=y+8+r*16; F('#e2d4b0',wx-1,wy-1,8,10); F('#3a4458',wx,wy,6,8); F('#9fb8d8',wx+1,wy+1,2,3); F('#5a3a2a',wx,wy+4,6,1)}
-   for(let r=0;r<2;r++){F('#2b2f3a',x+2,y+19+r*16,w-4,1); for(let k=x+2;k<x+w-2;k+=2)F('#2b2f3a',k,y+19+r*16,1,3)}   // balcony rails
-   F('#2b2f3a',x+4,y+56,24,10); F('#9fd2f0',x+5,y+57,10,6); F('#9fd2f0',x+17,y+57,10,6); F('#1d2130',x+15,y+57,2,9)}   // shop windows + door
-  // the Fargo Theatre: red brick, a parapet + cornice, five arched windows, the marquee, a dark lobby
-  {const x=254, y=184, w=82, h=66, B='#9a3b2e', b='#86302a';
-   F(B,x,y,w,h); for(let yy=y+2;yy<y+h;yy+=3)F(b,x,yy,w,1); for(let yy=y;yy<y+h;yy+=6)for(let xx=x+(yy/6%2?3:0);xx<x+w;xx+=6)F('#a8463a',xx,yy,2,1);
-   F('#7a2a22',x,y,w,2); F('#e9dcc4',x,y+10,w,3); for(let xx=x+1;xx<x+w;xx+=3)F('#c9b89c',xx,y+13,1,2); F('#bda88a',x,y+15,w,1);   // parapet, cornice with dentils
-   for(let k=0;k<5;k++){const ax=x+14+k*13, ay=y+20;   // (starting past the blade sign)                                                     // arched windows with cream trim
-     F('#e9dcc4',ax-1,ay+2,12,19); F('#e9dcc4',ax+1,ay,8,2); F('#e9dcc4',ax,ay+1,10,1);
-     F(b,ax,ay+3,10,6); F('#1f2230',ax+1,ay+9,8,11); F('#c99a6a',ax+2,ay+3,6,5); F('#e9dcc4',ax+4,ay+4,2,2);   // a diamond in the arch
-     for(let yy=ay+11;yy<ay+20;yy+=3)F('#5a4a3a',ax+1,yy,8,1); F('#5a4a3a',ax+5,ay+9,1,11); F('#8a6a4a',ax+2,ay+10,2,2)}
-   F('#e9dcc4',x,y+42,w,1);
-   F('#1d1d22',x+4,y+52,w-8,14); F('#2b2b30',x+6,y+54,w-12,12);                                         // the lobby under the marquee
-   for(const dx of [10,64]){F('#3a2a2a',x+dx,y+54,8,12); F('#c8322b',x+dx+1,y+55,6,7); F('#f4d35e',x+dx+3,y+57,2,2)}   // poster cases with a star
-   for(let k=0;k<4;k++)F('#6a6a74',x+24+k*9,y+55,7,11); for(let k=0;k<4;k++)F('#9aa0aa',x+27+k*9,y+59,1,3)}   // glass doors
-  // storefronts (right): brick, green awnings
-  for(const [x,w,col] of [[336,24,'#8a4a34'],[360,24,'#a8784e']]){const y=184, h=66;
-    F(col,x,y,w,h); for(let yy=y+2;yy<y+h;yy+=3)F('rgba(0,0,0,.08)',x,yy,w,1); F('rgba(0,0,0,.25)',x,y,w,2); F('#e2d4b0',x,y+2,w,1);
-    for(let r=0;r<3;r++)for(let c=0;c<2;c++){const wx=x+3+c*11, wy=y+7+r*12; F('#e2d4b0',wx-1,wy-1,8,9); F('#3a4458',wx,wy,6,7); F('#9fb8d8',wx+1,wy+1,2,2)}
-    F('#2f6a44',x+1,y+46,w-2,4); for(let k=x+1;k<x+w-1;k+=3)F('#3f8a58',k,y+46,1,4); F('#1f4a30',x+1,y+50,w-2,1);   // green awning
-    F('#2b2f3a',x+2,y+52,w-4,14); F('#9fd2f0',x+3,y+53,w-12,8); F('#5a3a22',x+w-8,y+52,5,14)}
-  // in front: the sidewalk (lamps, planters with little trees, a hydrant), then Broadway with cars parked on an angle
-  paver(222,250,162,8);
-  for(const px of [232,300,372]){F('#6a3a22',px-6,251,12,5); F('#7a4a2a',px-5,252,10,3)}                   // mulch planters
-  F('#c8322b',247,253,3,3); F('#e8584c',247,253,1,1);                                                     // hydrant
-  F('#5f5c58',220,258,164,22); for(let i=0;i<200;i++)F(rnd()<.5?'#56534f':'#6a6762',220+rnd()*164|0,258+rnd()*22|0,1,1);   // the street
-  F('#d6d3cc',220,258,164,1); for(let x=222;x<384;x+=10)F('#e2c75a',x,272,6,1);                           // curb, center line
-  for(const [x,col] of [[236,'#c8322b'],[262,'#e9eef3'],[318,'#2b2f3a'],[344,'#9aa0aa']]){                 // cars, parked on an angle
-    F('rgba(0,0,0,.25)',x+1,260,10,9); F(col,x,259,9,8); F(col,x+2,258,7,2); F('#9fd2f0',x+2,260,5,2); F('#1d1d22',x,266,2,2); F('#1d1d22',x+7,266,2,2)}
-  for(let x=222;x<384;x+=6)F('#e2dfd8',x,258,1,2);                                                       // parking lines
-  paver(222,280,162,8);
+  // the road to Fargo: a two-lane highway turns south off the main road and runs off the bottom of the map, across the prairie.
+  // The CR-V waits in a gravel pull-off at the top (Alex is already in it). Wheat stubble, a golden wheat field, sunflowers,
+  // a grain elevator, telephone poles, a bison. Fargo itself (downtown, the theatre) is at the other end of the drive.
+  F('#cdb978',220,166,164,122); soft(R(220,166,164,122),'#cdb978','lt');
+  for(let y=170;y<288;y+=3)for(let x=220;x<384;x+=2)if(rnd()<.18)F(rnd()<.5?'#bda866':'#dcc98a',x,y,1,2);             // stubble
+  // the golden wheat field (left), behind a barbed-wire fence
+  {const x=224,y=206,w=66,h=80; F('#d9b44a',x,y,w,h); for(let yy=y;yy<y+h;yy+=3){F('#c9a03a',x,yy,w,1); for(let xx=x+((yy/3)%2?1:0);xx<x+w;xx+=3)F('#ecd07a',xx,yy+1,1,1)}
+   for(let xx=x;xx<x+w;xx+=8){F('#6b4a2f',xx,y-3,2,5)} F('#8a8478',x,y-2,w,1);
+   for(let yy=y;yy<y+h;yy+=8){F('#6b4a2f',x+w,yy,2,5)} F('#8a8478',x+w+1,y,1,h)}
+  // sunflowers (right), rows of them, faces turned to you
+  {const x=320,y=214,w=62,h=72; F('#6b8a3a',x,y,w,h); for(let yy=y+2;yy<y+h;yy+=7)for(let xx=x+2+((yy/7|0)%2)*3;xx<x+w-3;xx+=6){F('#3d6b2a',xx+1,yy+2,1,4); F('#f4c430',xx-1,yy-1,5,5); F('#f4d35e',xx,yy-1,3,1); F('#6b3a1a',xx,yy,3,3); F('#4a2814',xx+1,yy+1,1,1)}}
+  // the highway: asphalt, white edge lines, a dashed yellow center line, gravel shoulders
+  F('#b9a888',294,164,22,124); F('#3a3f4a',296,164,18,124); for(let i=0;i<140;i++)F(rnd()<.5?'#343944':'#454b58',296+rnd()*18|0,164+rnd()*124|0,2,1);
+  F('#e8eef0',297,166,1,122); F('#e8eef0',312,166,1,122); for(let y=168;y<288;y+=8)F('#f4c430',305,y,1,5);
+  F('#3a3f4a',290,150,30,16); for(let i=0;i<20;i++)F(rnd()<.5?'#343944':'#454b58',290+rnd()*30|0,150+rnd()*16|0,2,1);   // where it meets the main road
+  // the gravel pull-off where the CR-V is parked
+  F('#a8a296',316,172,30,26); F('#bdb7aa',317,173,28,1); for(let i=0;i<70;i++)F(rnd()<.5?'#8a8478':'#c4beb2',316+rnd()*30|0,172+rnd()*26|0,1,1);
+  // a grain elevator, tall and white, with its leg and spout (every prairie town has one)
+  {const x=356,y=170; F('rgba(0,0,0,.2)',x+2,y+36,26,3); F('#d6d0c4',x,y+8,22,30); F('#e9e4da',x+2,y+8,6,30); F('#b9b2a6',x+18,y+8,4,30); for(let k=y+12;k<y+38;k+=5)F('#c4beb2',x,k,22,1);
+   F('#c9c2b4',x+4,y,14,9); F('#e9e4da',x+5,y,4,9); F('#9aa0aa',x+4,y-1,14,1); F('#8a3a2a',x+7,y+2,6,4); F('#6b2a20',x+7,y+30,8,8); F('#9aa0aa',x+20,y+4,8,1); F('#9aa0aa',x+27,y+4,1,10)}
+  // telephone poles down the east side of the highway, the wire sagging between them
+  for(let y=214;y<288;y+=24){F('#5a3d26',291,y-12,2,13); F('#5a3d26',288,y-11,8,1); F('#1d1d22',288,y-12,1,1); F('#1d1d22',295,y-12,1,1)}
+  // a bison, grazing in the stubble
+  {const x=328,y=200; F('rgba(0,0,0,.2)',x,y+8,16,2); F('#4a3020',x+1,y+3,13,5); F('#5a3a26',x+2,y,9,5); F('#3b2416',x+11,y+2,5,5); F('#3b2416',x+14,y+5,3,3); F('#e9dcc4',x+12,y+1,1,1); F('#e9dcc4',x+15,y+1,1,1);
+   F('#3b2416',x+2,y+8,2,2); F('#3b2416',x+11,y+8,2,2); F('#6b4a2f',x+3,y,6,2)}
   // roads
   const road=(x,y,w,h)=>{F('#c9a46b',x,y,w,h); for(let i=0;i<w*h/30;i++)F('#b8935b',x+rnd()*w|0,y+rnd()*h|0,1,1);
     for(let i=0;i<w*h/140;i++)F(rnd()<.5?'#a9a39a':'#d8c49a',x+rnd()*w|0,y+rnd()*h|0,1,1);                                 // pebbles
@@ -375,7 +360,7 @@ const yurt=archSprite(36,32,g=>{const F=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x
 const SCENES={};
 SCENES.world={ music:()=>farm.active?'chase':'world',
   w:WW, h:WH, bounds:R(2,10,WW-4,WH-12), bg, solids, triggers,
-  entries:{start:{x:192,y:156,dir:'down'}, fromKitchen:{x:192,y:157,dir:'down'}, fromCity:{x:78,y:196,dir:'up'}, fromVancouver:{x:78,y:196,dir:'up'}, fromFargo:{x:270,y:158,dir:'down'}, fromGolf:{x:192,y:266,dir:'up'}, fromMill:{x:316,y:92,dir:'down'}},
+  entries:{start:{x:192,y:156,dir:'down'}, fromKitchen:{x:192,y:157,dir:'down'}, fromCity:{x:78,y:196,dir:'up'}, fromVancouver:{x:78,y:196,dir:'up'}, fromFargo:{x:305,y:276,dir:'up'}, fromGolf:{x:192,y:266,dir:'up'}, fromMill:{x:316,y:92,dir:'down'}},
   hud:()=>farmHud(),
   dynTrigger:()=>farmTrigger(),
   ambient(dt){
@@ -400,7 +385,6 @@ SCENES.world={ music:()=>farm.active?'chase':'world',
     list.push({y:124,draw:()=>ctx.drawImage(yurt,336,94)}); list.push({y:81,draw:()=>drawTrailJohn(331,81,trailJohnDir())}); list.push({y:-98,flat:true,draw:()=>ctx.drawImage(siloSprite,66,3)}); list.push({y:74,draw:drawBarn}); farmEntities(list)},
   over(){
     farmOverlay();
-    drawFargoTop();
     ctx.save(); ctx.beginPath(); ctx.rect(0,164,164,124); ctx.clip();                                        // Vancouver's corner: dusk, rain, boats, the bridge towers
     const F=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
     // rain rings on the water

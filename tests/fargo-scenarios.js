@@ -9,7 +9,7 @@ const helpers=()=>{window.T={
   lines:()=>{const l=[]; for(let i=0;i<20&&!dlg.hidden;i++){l.push($('dspeaker').textContent+': '+$('dtext').textContent); if(!T.btns().includes('Next')&&T.btns().length>1)break; [...$('dbtns').querySelectorAll('button')][0].click()} return l},
   run:(n)=>{for(let i=0;i<n;i++)update(16.7)},
   settle:()=>{for(let i=0;i<60;i++)update(16.7)},
-  enter:()=>{P.x=270;P.y=150;update(16.7);P.y=163;for(let i=0;i<60;i++)update(16.7);T.settle()},   // walk up to the CR-V: you get in and drive to Fargo
+  enter:()=>{if(scene!==SCENES.world){goTo('world','start');for(let i=0;i<40;i++)update(16.7)} P.x=ROAD.PARK.x;P.y=ROAD.PARK.y+16;update(16.7);action();T.click(FARGO_ROAD.getIn);dirs.down=true;for(let i=0;i<900&&scene!==SCENES.fargo;i++)update(16.7);dirs.down=false;for(let i=0;i<60;i++)update(16.7);T.settle()},   // talk to Alex at the CR-V, get in, drive down the highway to Fargo
   walkTo:(x,y,max=800)=>{for(let i=0;i<max;i++){const dx=x-P.x,dy=y-P.y; if(Math.hypot(dx,dy)<2)break; for(const k in dirs)dirs[k]=false;
      if(dx>1)dirs.right=true;if(dx<-1)dirs.left=true;if(dy>1)dirs.down=true;if(dy<-1)dirs.up=true; update(16.7); if(!dlg.hidden)break} for(const k in dirs)dirs[k]=false; return Math.hypot(x-P.x,y-P.y)<3},
   at:(x,y)=>{P.x=x;P.y=y;update(16.7); return near&&near.label},
@@ -138,4 +138,15 @@ ok('M leave Fargo by the highway; no Grp on the scooter',r.left&&!r.hen,JSON.str
 await fresh({welcomed:true,fargoIntro:true,fargoStage:'race',raceHowTo:true}); r=await p.evaluate(()=>{T.enter(); lilQWins(); while(T.btns().includes('Next'))T.click('Next'); T.click(FARGO.thanks); return !$('reward').hidden});
 await p.click('#rewardArt',{force:true}); await p.waitForTimeout(900); await p.evaluate(()=>{ for(let k=0;k<12&&!dlg.hidden;k++)[...$('dbtns').querySelectorAll('button')][0].click(); if(!$('itemCard').hidden)$('itemBtn').click() }); await p.waitForTimeout(1200); r={card:r,...await p.evaluate(()=>({world:scene===SCENES.world,sugar:!!have.fargo}))};
 ok('Z win the race: take the sugar and you are back on the main map',r.card&&r.world&&r.sugar,JSON.stringify(r));
+// R. the road: talk to Alex at the CR-V, "Not yet" leaves you on foot; get in and you can only drive along the highway; come home driving and park at the top
+await fresh({welcomed:true});
+r=await p.evaluate(()=>{P.x=ROAD.PARK.x;P.y=ROAD.PARK.y+16;update(16.7); const lbl=near&&near.label; action(); const ask=T.lines(), btns=T.btns(); T.click(FARGO_ROAD.notYet); const stillWalking=!drive.on;
+  action(); T.click(FARGO_ROAD.getIn); const driving=drive.on, x0=P.x; dirs.left=true; for(let i=0;i<30;i++)update(16.7); dirs.left=false; const stuckX=P.x===x0;
+  dirs.down=true; for(let i=0;i<900&&scene!==SCENES.fargo;i++)update(16.7); dirs.down=false; for(let i=0;i<60;i++)update(16.7); const inFargo=scene===SCENES.fargo; while(!dlg.hidden&&T.btns().length)[...$('dbtns').querySelectorAll('button')][0].click(); paused=false;
+  T.settle(); P.x=3;P.y=180; T.settle(); for(let i=0;i<60;i++)update(16.7); const home=scene===SCENES.world, carHome=drive.on, bottom=P.y>240;
+  dirs.up=true; for(let i=0;i<900&&P.y>ROAD.TOP;i++)update(16.7); dirs.up=false; update(16.7); const out=near&&near.label; action(); const parked=!drive.on, free=!blocked(P.x,P.y);
+  return {L:FARGO_ROAD,sc:Object.keys(SCENES).find(k=>SCENES[k]===scene),dlg:!dlg.hidden,lbl,ask,btns,stillWalking,driving,stuckX,inFargo,home,carHome,bottom,out,parked,free}});
+ok('R the road: Alex at the CR-V asks you to drive; Not yet keeps you walking',r.lbl===r.L.talk&&r.ask.join().includes('Fargo')&&r.btns.includes(r.L.getIn)&&r.stillWalking,JSON.stringify(r));
+ok('R get in: steering only goes along the highway, down the screen into Fargo',r.driving&&r.stuckX&&r.inFargo,JSON.stringify(r));
+ok('R coming home you arrive driving at the bottom, then park at the top and get out',r.home&&r.carHome&&r.bottom&&r.out===r.L.getOut&&r.parked&&r.free,JSON.stringify(r));
 console.log(R.join('\n')); console.log('page errors:',errs.length?errs:'none'); await b.close()})();

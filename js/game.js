@@ -34,6 +34,7 @@ function update(dt){
   }
   if(paused){updateHud();peopleTick(dt);return}
   let dx=(dirs.right?1:0)-(dirs.left?1:0), dy=(dirs.down?1:0)-(dirs.up?1:0);
+  if(scene.steer)[dx,dy]=scene.steer(dx,dy);   // (a scene can limit which way you can go: e.g. the car on the highway only goes up and down)
   P.moving=!!(dx||dy);
   if(P.moving){
     if(dx&&dy){dx*=.707;dy*=.707}

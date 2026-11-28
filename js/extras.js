@@ -11,12 +11,11 @@ const EXITS={
   kitchen:[{z:R(100,160,24,8), mark:{x:112,y:158,dir:'down'}, go:()=>goTo('world','fromKitchen')}],
   golf:   [{z:R(96,160,32,8),  mark:{x:112,y:160,dir:'down'}, when:()=>!golf.active, go:()=>goTo('world','fromGolf')}],
   fargo:  [{z:R(0,166,6,28),   when:()=>!fargo.onFoot,   // (no arrow here: the LEAVE FARGO highway sign points the way)
-           go:()=>goTo('world','fromFargo')}],
+           go:()=>homeFromFargo()}],   // (you drive back up the highway on the main map: see fargoroad.js)
   city:   [{z:LADDER,          mark:{x:21,y:170,dir:'down'}, go:()=>goTo('vancouver','fromRoof')},
            {z:R(SKYLIGHT.x-4,SKYLIGHT.y+SKYLIGHT.h,SKYLIGHT.w+8,10), when:()=>heistStage()>=5&&!heist.lug&&!heist.dance, mark:{x:SKYLIGHT.x+12,y:SKYLIGHT.y+SKYLIGHT.h+12,dir:'down'}, go:()=>goTo('vancouver','fromRoof')}],   // once the heist is done (you come back in on this roof), the fire escape is a way out too   // down the ladder: back on the street by the elevator
   vancouver:[{z:R(134,0,20,7), go:()=>goTo('world','fromVancouver')}],
-  world:  [{z:R(70,212,16,38), mark:{x:78,y:209,dir:'down',text:''}, go:()=>goTo('vancouver','fromBridge')},   // walk out onto the Lions Gate Bridge and you cross it (the sign over it already says VANCOUVER)
-           {z:R(256,160,28,10), mark:{x:262,y:166,dir:'down',text:'TO FARGO'}, go:()=>goTo('fargo','fromHighway')}],   // walk up to the CR-V and you get in and drive to Fargo (same as the bridge: no button)   // walk out onto the Lions Gate Bridge and you cross it (the sign over it already says VANCOUVER)
+  world:  [{z:R(70,212,16,38), mark:{x:78,y:209,dir:'down',text:''}, go:()=>goTo('vancouver','fromBridge')}],   // walk out onto the Lions Gate Bridge and you cross it (the sign over it already says VANCOUVER)   // walk out onto the Lions Gate Bridge and you cross it (the sign over it already says VANCOUVER)
 };
 let exitArmed=false;   // you have to step out of an exit before it works (so arriving next to one doesn't bounce you out)
 const sceneName=()=>Object.keys(SCENES).find(k=>SCENES[k]===scene);
@@ -177,33 +176,10 @@ const LAND_SIGNS=[['THE FARM',58,132],['THE BIRKIE',326,130]];
   F('#1d2a44',x,y,w,10); F('#2f4a78',x+1,y+1,w-2,8); F('#c9a640',x,y,w,1); F('#c9a640',x,y+9,w,1); pixText(g,t,x+5,y+2,'#ffd84d');
   solids.push(R(x+2,y+14,2,3),R(x+w-4,y+14,2,3))}
 // Fargo on the main map (drawn on top): the theatre's teal FARGO marquee with chasing bulbs, its tall blade sign, the steel tower on its roof
-function drawFargoTop(){
-  const F=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}, on=Math.floor(time/220)%2;
-  // the steel tower up on the roof
-  F('#3a3f4a',293,170,1,16); F('#3a3f4a',301,170,1,16); for(let y=172;y<186;y+=4){F('#3a3f4a',293,y,9,1); for(let k=0;k<4;k++)F('#3a3f4a',293+k*2,y+k,1,1)}
-  F('#5f9a98',296,172,3,20);
-  // the marquee: cream box, a teal panel with FARGO in salmon letters, little sign lines either side, bulbs along the top
-  F('rgba(0,0,0,.25)',262,240,66,2);
-  F('#efe6d2',262,226,66,14); F('#d9cdb4',262,238,66,2); F('#c9bca0',262,226,66,1);
-  F('#2f7a78',279,227,32,11); F('#3f9a96',279,227,32,1); F('#e9dcc4',279,227,1,11); F('#e9dcc4',310,227,1,11);
-  pixText(ctx,'FARGO',284,230,'#f6b08a');
-  for(const sx of [265,314])for(let k=0;k<3;k++)F('#7a2a22',sx,229+k*3,10,1);                       // "now showing"
-  F('#efe6d2',286,222,18,4); for(let k=0;k<4;k++)F('#c9bca0',288+k*4,222,2,4);                       // the crown on top
-  for(let x=263;x<328;x+=3)F(((x/3|0)+on)%2?'#fff3a8':'#a8762a',x,225,1,1);                            // chasing bulbs
-  // the blade sign, teal, F-A-R-G-O stacked, sticking out from the corner of the theatre
-  F('rgba(0,0,0,.2)',258,186,10,46); F('#2f7a78',255,184,10,46); F('#3f9a96',255,184,1,46); F('#1f5a58',264,184,1,46); F('#e9dcc4',255,184,10,1); F('#e9dcc4',255,229,10,1);
-  [...'FARGO'].forEach((ch,i)=>pixText(ctx,ch,258,188+i*8,'#efe6d2'));
-  for(let y=186;y<228;y+=3){F((y/3+on)%2?'#fff3a8':'#a8762a',255,y,1,1)}
-  // street lamps: black posts, a warm globe
-  for(const lx of [240,330]){F('#1d1d22',lx,168,1,14); F('#1d1d22',lx-1,181,3,1); F('#fff3c8',lx-1,165,3,3); F('#1d1d22',lx-1,164,3,1)}
-  for(const lx of [266,350]){F('#1d1d22',lx,236,1,20); F('#1d1d22',lx-1,255,3,1); F('#fff3c8',lx-1,234,3,3)}
-}
-
 // hook into the main map
 {const ents=SCENES.world.ents;
   SCENES.world.ents=function(list){ ents.call(this,list);
     for(const k in GEAR)if(!GEAR[k].give&&!(have.gear&&k in have.gear))list.push({y:GEAR[k].y,draw:()=>drawGearItem(k,GEAR[k].x,GEAR[k].y)});
-    list.push({y:182,draw:()=>drawCar(270,176,'right',true)});   // the CR-V at Fargo, parked a step back from the road: walk up to it to drive into town
   }}
 
 // the lucky clover sheds little green sparkles as Joe walks; Grp the rooster trots along behind him, and the pet crab behind Grp
@@ -222,11 +198,11 @@ function drawSparkles(){ for(const s of sparkles){ const a=1-s.t/900; ctx.global
 const henHere=()=>gearWorn('hen'), crabHere=()=>gearWorn('crab');
 // the pet crab: scuttles sideways along Joe's trail (behind Grp if he's along too). Not on the scooter, in the car, or in the ski race
 function crabEnt(){
-  if(!crabHere()||scene===SCENES.scooter||scene===SCENES.birkie||(scene===SCENES.fargo&&!fargo.onFoot))return null;
+  if(!crabHere()||(scene===SCENES.world&&drive.on)||scene===SCENES.scooter||scene===SCENES.birkie||(scene===SCENES.fargo&&!fargo.onFoot))return null;
   const back=henHere()?24:12, c=henTrail.length?henTrail[Math.max(0,henTrail.length-back)]:{x:P.x+9,y:P.y+3}, wig=P.moving?Math.round(Math.sin(time/70)):0;
   return {y:c.y+1, draw:()=>drawCrab(c.x+wig,c.y+1,2.2)} }
 function henEnt(){
-  if(!henHere()||scene===SCENES.scooter)return null;   // (no room on the scooter)
+  if(!henHere()||scene===SCENES.scooter||(scene===SCENES.world&&drive.on))return null;   // (no room on the scooter)
   if(scene===SCENES.fargo&&!fargo.onFoot){ const d=P.dir==='left'?-1:1; return {y:P.y+1, draw:()=>drawGrp(P.x-1-3*d,P.y+11,d,'fargo',true)} }   // riding shotgun
   const h=henPos(), f=h.x<P.x?1:h.x>P.x?-1:(P.dir==='left'?-1:1), hop=P.moving&&Math.floor(time/150)%2?1:0;
   return {y:h.y, draw:()=>drawGrp(h.x,h.y-hop,f,sceneName())};
