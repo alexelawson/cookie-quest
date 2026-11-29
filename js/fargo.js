@@ -240,11 +240,15 @@ function drawAlex(x,y,mood,g=ctx){
   F('rgba(0,0,0,.2)',2,20,8,2);
   F(ALEX.pants,3,16,2,4); F(ALEX.pants,7,16,2,4); F('#22222a',4,16,1,4); F('#22222a',8,16,1,4);                                  // long legs
   F(ALEX.shoe,2,20,3,1); F(ALEX.shoe,7,20,3,1); F('#5a4030',2,20,1,1); F('#5a4030',7,20,1,1);
+  if((g.canvas._hd||g._box)&&typeof ALEX_HD_HEAD!=='undefined'){ blit(g,X,Y+8,ALEX_SPR.down.slice(8),pal,false);   // at 2x: her body, then her hand-drawn head (hd-people.js)
+    g.drawImage(alexHdHead(mood==='happy'?'happy':mood==='frown'?'frown':'ok',blinkNow(10)),X,Y); if(mood!=='ok')drawAlexBubble(x,y,mood,g); return }
   drawSprite(g,X,Y,blinkNow(10)?{down:ALEX_SPR.down.map((r,i)=>i===3?r.replace(/W/g,'B'):r)}:ALEX_SPR,pal,'down',4,10);   // big dark eyes with a sparkle (the sparkle goes too when she blinks)
   if(mood==='happy'){F(ALEX.mouth,5,6,2,1); F(ALEX.blush,2,5,1,1); F(ALEX.blush,9,5,1,1); F(ALEX.blush,3,5,1,1); F(ALEX.blush,8,5,1,1)}   // a sweet little smile, rosy cheeks
   else if(mood==='frown'){F(ALEX.frown,5,6,2,1); F(ALEX.skin,3,3,2,1); F(ALEX.skin,7,3,2,1); F(ALEX.hairD,3,3,1,1); F(ALEX.hairD,4,2,1,1); F(ALEX.hairD,8,3,1,1); F(ALEX.hairD,7,2,1,1)}   // cross brows
   else {F(ALEX.mouth,5,6,2,1); F(ALEX.blush,2,5,1,1); F(ALEX.blush,9,5,1,1)}   // her usual sweet smile
-  if(mood!=='ok'){ // bubble
+  if(mood!=='ok')drawAlexBubble(x,y,mood,g);
+}
+function drawAlexBubble(x,y,mood,g){ {
     const bx=Math.round(x)+5, by=Math.round(y)-30; g.fillStyle='#ffffff'; g.fillRect(bx,by,9,8); g.fillRect(bx+1,by+8,2,2);
     g.fillStyle=mood==='happy'?'#e54b7a':'#4a4a5a';
     if(mood==='happy'){g.fillRect(bx+2,by+2,2,2);g.fillRect(bx+5,by+2,2,2);g.fillRect(bx+2,by+3,5,2);g.fillRect(bx+3,by+5,3,1);g.fillRect(bx+4,by+6,1,1)}

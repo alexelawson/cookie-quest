@@ -58,7 +58,7 @@ ok('3 all seven secrets found by walking and talking, and they survive a reload'
 
 // 4. home: everyone's there, bake, party
 r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); const crowd=CROWD.filter(c=>!c.needs||have[c.needs]).length;
-  T.at(64,60); action(); T.pages(); T.click("Let's bake"); return {crowd,bake:!$('bake').hidden}});
+  T.at(KIT.BAKE_AT.x,KIT.BAKE_AT.y); action(); T.pages(); T.click("Let's bake"); return {crowd,bake:!$('bake').hidden}});
 ok('4 everyone came over; Let\'s bake goes straight to baking',r.crowd>=12&&r.bake,r.crowd+' guests');
 r=await p.evaluate(()=>{const tick=ms=>{for(let t=0;t<ms;t+=16.7)SCENES.kitchen.ambient(16.7)};
   for(const k of bake.order)if(bake.pile.includes(k))bakePlace(k); bakePress(); bakePress(); tick(BAKE.OVEN_MS+100); const done=bake.state; bakePress(); return {done,taste:!!kit.taste,baked:have.baked}});
@@ -85,7 +85,7 @@ r=await p.evaluate(()=>{ const opts=fn=>{ try{ closeDialog(); fn(); const b=[...
   return {golf:opts(talkMargie), birkie:opts(talkJohn), jackc:opts(talkJackC), logan:opts(talkLogan), want:REPLAY.jackc} });
 ok('5b once the cookies are baked: Margie, Trail John, Jack C and Logan all offer a replay',r.golf.includes('Play again')&&r.birkie.includes('Race again')&&r.jackc.includes(r.want)&&r.logan.includes('Play again'),JSON.stringify(r));
 // 6. Play again: everything starts over, including the new stuff
-r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); T.at(64,60); action(); const ending=!$('ending').hidden; $('endSkip').click(); $('endNext').click(); $('endNext').click(); $('endNext').click();
+r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); T.at(KIT.BAKE_AT.x,KIT.BAKE_AT.y); action(); const ending=!$('ending').hidden; $('endSkip').click(); $('endNext').click(); $('endNext').click(); $('endNext').click();
   const pa=[...$('ecard').querySelectorAll('button')].find(b=>b.textContent===KITCHEN.playAgain); if(!pa)return {err:$('ecard').textContent.slice(0,80)+' | dlg '+$('dtext').textContent+' | near '+(near&&near.label),keys:[]}; pa.click(); T.run(40);
   return {ending,keys:Object.keys(have),basket:[...$('basket').querySelectorAll('.slot.got')].length,gear:!!have.gear,crown:!!have.crown,scene:scene===SCENES.world,closed:$('ending').hidden}});
 ok('6 the counter replays the ending; Play again wipes everything (basket, gear, crown)',r.ending&&r.basket===0&&!r.gear&&!r.crown&&r.scene&&r.closed,JSON.stringify(r.keys));

@@ -75,8 +75,8 @@ function drawPlayer(x0,y0){
 // ---------- pixel-grid sprites: rows of characters, one per pixel ('.' is see-through). flip mirrors left-right. ----------
 const blitCache=new WeakMap();
 function blit(g,x,y,rows,pal,flip){
-  if(g.canvas._hd){ let m=blitCache.get(pal); if(!m)blitCache.set(pal,m=new Map()); const key=(flip?'f':'')+rows.join('|'); let c=m.get(key);
-    if(!c){ c=document.createElement('canvas'); c.width=Math.max(...rows.map(r=>r.length)); c.height=rows.length; blitRows(c.getContext('2d'),0,0,rows,pal,flip); m.set(key,c) }
+  if(g.canvas._hd||g._box){ let m=blitCache.get(pal); if(!m)blitCache.set(pal,m=new Map()); const key=(flip?'f':'')+rows.join('|'); let c=m.get(key);
+    if(!c){ c=hdChar(rows,pal,flip); m.set(key,c) }   // (smoothed to 2x, with faces and hair drawn in: hd.js)
     g.drawImage(c,x,y); return }
   blitRows(g,x,y,rows,pal,flip);
 }
@@ -108,6 +108,7 @@ function drawJoeJersey(P,g=ctx){
   leg(3,a); leg(7,b);
   let rows=dir==='left'?JOE_ROWS.right:(JOE_ROWS[dir]||JOE_ROWS.down);
   if(blinkNow()&&dir!=='up')rows=rows.map((r,i)=>i===5?r.replace(/W/g,'s').replace(/E/g,'s'):r);
+  if((g.canvas._hd||g._box)&&typeof JOE_HD_HEAD!=='undefined'){ blit(g,x,y+7,rows.slice(8),pal,dir==='left'); g.drawImage(joeHdHead(dir,blinkNow()),x,y-1); return }   // at 2x: his hand-drawn head (hd-people.js)
   blit(g,x,y-1,rows,pal,dir==='left');   // (one extra row of hair above row 0: a taller, squarer head)
 }
 

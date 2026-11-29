@@ -39,7 +39,7 @@ Answers, secrets and shortcuts are in **[`cheats/`](cheats/README.md)**. Spoiler
 |---|---|
 | `js/story.js` | All the words |
 | `js/world.js` | The main map |
-| `js/farm.js` | The hen chase, Keelan, Brian, the cupcake |
+| `js/farm.js` | The hen chase, Keelan, Brian, the cherry pie |
 | `js/birkie.js` | The ski race |
 | `js/vancouver.js` | The walk into Vancouver |
 | `js/city.js`, `lasergrid.js`, `confectioner.js`, `anagrams.js`, `larsgames.js` | The heist |

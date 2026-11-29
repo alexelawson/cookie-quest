@@ -22,11 +22,11 @@ const KEELAN = {
   ],
   ready:"I'm ready!",
   start:["Alright. Stand back from the gate..."],
-  cupcakeQ:"Give Keelan the cupcake",
-  cupcakeA:["Wait. Is that a cupcake?","...","Okay. I've got a second wind. I'll help you round them up."],
+  cupcakeQ:"Give Keelan the cherry pie",
+  cupcakeA:["Wait. Is that cherry pie?","...","Okay. I've got a second wind. I'll help you round them up."],
   cupcakeLate:["For me? You already did all the work.","...I'm eating it anyway. Thanks."],
-  foundCupcake:"You found a cupcake hidden behind the barn.",
-  cupcakeUnlock:"🔓 New costume unlocked: Cupcake! Change outfits any time in ⚙ Settings.",
+  foundCupcake:"You found a slice of cherry pie hidden behind the barn.",
+  cupcakeUnlock:"🔓 New costume unlocked: Cherry Pie! Change outfits any time in ⚙ Settings.",
   midHello:"Keep going, you've got this!",
   midQ:"How am I doing?",
   backToIt:"Back to it",
@@ -219,7 +219,7 @@ const WARDROBE = {title:"Suit up, Joe", intro:"It's a stealth mission. What are 
     {id:'avant',   name:"Avant Guard",      line:"One ENORMOUS white shoulder, a lime sleeve, a hot-pink zigzag, a spiky gold collar, mismatched boots, a beret with an antenna. Sparkles. It's a statement."},
     {id:'dave',    name:"Dave",             line:"A red cat. His name is Dave."},
     {id:'john',    name:"John",             line:"Red cap, white tee, jeans, boots. Basically John."},
-    {id:'cupcake', name:"Cupcake",          line:"A whole cupcake. Frosting hat, sprinkles, cherry on top. Unlocked by finding the cupcake.", unlock:'cupcakeCostume'},
+    {id:'cupcake', name:"Cherry Pie",       line:"A whole slice of cherry pie. Lattice hood, whipped cream, cherry on top. Unlocked by finding the pie.", unlock:'cupcakeCostume'},
   ],
   changeOutfit:"Change outfit",   // the button in Settings
   wearNow:"Wear it now", notNow:"Not now",   // when a new costume unlocks
@@ -231,7 +231,7 @@ const WARDROBE = {title:"Suit up, Joe", intro:"It's a stealth mission. What are 
          avant:[['Lars',"Is that... art?"],['John',"He looks like a security guard from the year 3000."],['Lars',"Avant Guard. I get it. I hate that I get it."]],
          dave:[['Lars',"...Who's this?"],['John',"That's Dave."],['Lars',"Hi, Dave."]],
          john:[['John',"Wait. Is that... me?"],['Lars',"It's a better you."],['John',"Wow."]],
-         cupcake:[['John',"Oh no. He's a cupcake."],['Lars',"Every searchlight in the city is about to want a bite."],['John',"I'd eat him. Respectfully."]],
+         cupcake:[['John',"Oh no. He's a slice of pie."],['Lars',"Every searchlight in the city is about to want a bite."],['John',"I'd eat him. Respectfully. With ice cream."]],
          disco:[['John',"Bro."],['John',"BRO. It's a heist, not a roller rink."],['Lars',"Is that a gold chain?"],['John',"The searchlights are gonna think you're a disco ball. Do NOT do the Hustle up there."]]}};
 
 // ---------- The Birkie trailhead: John sends the Vikings off with the flour ----------
@@ -514,7 +514,7 @@ const ENDING = {
   statsTitle:"Joe's stats",
   stats:{birkie:"Birkie time", golf:"Wylee Woods", anagrams:"Anagrams vs Lars", spotted:"Spotted on the rooftops", snacks:"Wrong snacks for Alex", steps:"Steps walked", look:"Look"},
   secretsLine:(n,of)=>`Secrets found: ${n} of ${of}`,
-  secretNames:{board:'Cutting board',cupcake:'Cupcake',sprinkles:'Sprinkles',icecream:'Ice cream',headband:'Headband',shoes:'Carbon shoes',clover:'Lucky clover'},
+  secretNames:{board:'Cutting board',cupcake:'Cherry pie',sprinkles:'Sprinkles',icecream:'Ice cream',headband:'Headband',shoes:'Carbon shoes',clover:'Lucky clover'},
   secretsTip:"Keep exploring to find the rest. Find them all for a surprise.",
   legend:"COOKIE LEGEND! Every secret found. The crown has been upgraded.",
   secretTitle:"For finding everything",

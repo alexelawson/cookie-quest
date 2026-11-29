@@ -16,7 +16,7 @@ const solids=[
   R(237,90,10,14),R(261,90,10,14),R(273,124,10,14),          // parked cars
   R(327,77,8,4),                                             // John
   R(178,282,4,4),R(201,282,4,4),                             // Wylee Woods arch posts
-  R(166,98,52,42),                                           // farmhouse (your kitchen)
+  R(164,90,56,46),                                           // farmhouse (your kitchen) and its attached barn
   R(108,16,52,30),                                           // Brian's pond (he's out in his boat)
   R(0,170,70,118),R(86,170,78,118),R(70,250,16,38),
   R(164,262,20,8),R(200,262,22,8),R(174,236,5,4),R(206,236,5,4),R(212,192,4,4),   // the brook either side of the covered bridge; the two tapped maples; the Wylee Woods road sign            // Burrard Inlet, either side of the Lions Gate Bridge (and the far end of the bridge)
@@ -366,7 +366,7 @@ SCENES.world={ music:()=>farm.active?'chase':'world',
   ambient(dt){
     for(const r of rain){r.y+=dt*.25;r.x-=dt*.05;if(r.y>288){r.y=170;r.x=rnd()*170}if(r.x<0)r.x+=164}
     for(const s of snow){s.y+=dt*s.s*.12;s.x+=Math.sin((time+s.y*40)/600)*.15;if(s.y>144){s.y=0;s.x=220+rnd()*164}}   // snowing at the Birkie trailhead
-    if(Math.random()<dt/400)smoke.push({x:174,y:72,a:1}); if(Math.random()<dt/300)smoke.push({x:77,y:212,a:.8}); if(Math.random()<dt/500)smoke.push({x:361,y:92,a:1});
+    if(Math.random()<dt/400)smoke.push({x:186,y:64,a:1}); if(Math.random()<dt/300)smoke.push({x:77,y:212,a:.8}); if(Math.random()<dt/500)smoke.push({x:361,y:92,a:1});
     for(const p of smoke){p.y-=dt*.012;p.x+=dt*.004;p.a-=dt/2600} while(smoke.length&&smoke[0].a<=0)smoke.shift();
     farmAmbient(dt);
   },

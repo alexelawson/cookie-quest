@@ -8,7 +8,7 @@
 // ---------- exits ----------
 // z: walk into this box to leave. mark: where the arrow goes, pointing dir. when: only while this is true.
 const EXITS={
-  kitchen:[{z:R(100,160,24,8), mark:{x:112,y:158,dir:'down'}, go:()=>goTo('world','fromKitchen')}],
+  kitchen:[{z:R(KIT.DOOR.x,KIT.H-12,KIT.DOOR.w,8), mark:{x:KIT.DOOR.x+12,y:KIT.H-16,dir:'down'}, go:()=>goTo('world','fromKitchen')}],
   golf:   [{z:R(96,160,32,8),  mark:{x:112,y:160,dir:'down'}, when:()=>!golf.active, go:()=>goTo('world','fromGolf')}],
   fargo:  [{z:R(0,166,6,28),   when:()=>!fargo.onFoot,   // (no arrow here: the LEAVE FARGO highway sign points the way)
            go:()=>homeFromFargo()}],   // (you drive back up the highway on the main map: see fargoroad.js)

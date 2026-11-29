@@ -81,3 +81,29 @@ const liveCanvas=c=>(c._live=true,c);
 // (Its size on the page is set by CSS, so it shows the same size, just sharper.)
 function hdInPlace(c){ if(!c||!c.width)return; const t=document.createElement('canvas'); t.width=c.width; t.height=c.height; t.getContext('2d').drawImage(c,0,0);
   const u=upscale2x(t); c.width=t.width*2; c.height=t.height*2; const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(u,0,0,c.width,c.height) }
+
+// ---------- people at 2x ----------
+// A grid sprite (rows of letters, see blit in game.js) is smoothed up like everything else, and then, because the letters say what
+// each pixel IS, the faces and hair get proper 2x detail: eyes with a dark pupil, a catchlight and a lash line, lips with a lighter
+// lower lip, strands through the hair. Works for everyone whose palette uses the usual letters (S skin, E eyes, W whites, M mouth, H/h/L hair).
+function hdChar(rows,pal,flip){
+  const w=Math.max(...rows.map(r=>r.length)), h=rows.length, src=document.createElement('canvas'); src.width=w; src.height=h;
+  blitRows(src.getContext('2d'),0,0,rows,pal,flip);
+  const up=upscale2x(src); if(!pal.S||!pal.E)return up;   // (not a person: just the smoothing)
+  const g=up.getContext('2d'), img=g.getImageData(0,0,w*2,h*2), d=new Uint32Array(img.data.buffer), W2=w*2;
+  const key=(c,r)=>{ if(r<0||r>=h||c<0||c>=w)return '.'; const row=rows[r]; const cc=flip?row.length-1-c:c; return row[cc]||'.' };
+  const rgb=k=>{ const v=pal[k]; if(!v||v[0]!=='#')return null; return [1,3,5].map(i=>parseInt(v.slice(i,i+2),16)) };
+  const pack=([r,g,b])=>(255<<24)|(Math.max(0,Math.min(255,b|0))<<16)|(Math.max(0,Math.min(255,g|0))<<8)|Math.max(0,Math.min(255,r|0));
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), set=(X,Y,c)=>{ if(X>=0&&Y>=0&&X<W2&&Y<h*2)d[Y*W2+X]=pack(c) };
+  const E=rgb('E'), Mo=rgb('M'), S=rgb('S'), lash=mix(rgb('h')||rgb('H')||[40,30,40],[20,16,30],.5);
+  const hair=new Set(['H','h','L']);
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++){ const k=key(c,r), X=c*2, Y=r*2;
+    if(k==='E'&&E){ set(X+1,Y+1,mix(E,[10,10,20],.6));                                  // pupil
+      if(key(c,r-1)!=='E')set(X,Y,mix(E,[255,255,255],.75));                              // catchlight
+      const above=key(c,r-1); if((above==='S'||above==='s')&&key(c-1,r)!=='E'&&key(c+1,r)!=='W'&&key(c-1,r)!=='W'){ set(X,Y-1,lash); set(X+1,Y-1,lash) } }
+    else if(k==='M'&&Mo){ set(X,Y,mix(Mo,[60,20,20],.25)); set(X+1,Y,mix(Mo,[60,20,20],.25)); if(S){ set(X,Y+1,mix(Mo,S,.45)); set(X+1,Y+1,mix(Mo,S,.45)) } }
+    else if(hair.has(k)){ const base=rgb(k); if(!base)continue;
+      for(let j=0;j<2;j++)for(let i=0;i<2;i++){ const XX=X+i, YY=Y+j; if((XX+YY*2)%5===0)set(XX,YY,mix(base,[20,10,10],.18)); else if(k==='L'&&(XX+YY)%4===1)set(XX,YY,mix(base,[255,240,210],.22)) } }
+  }
+  g.putImageData(img,0,0); return up;
+}

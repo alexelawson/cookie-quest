@@ -142,7 +142,7 @@ const OUTFIT_LOOK={
   sweater:{top:'sweater', pants:'#3a5f9e', boots:'#3b2a1e', head:'santa'},
   disco:  {top:'disco', pants:'#f2efe6', boots:'#e8b04a', head:'afro', flare:true},
   avant:  {top:'avant', pants:'#1d1d22', boots:'#f2f2ee', head:'beret', flare:true},
-  cupcake:{top:'cupcake', pants:'#f2efe6', boots:'#e54b7a', head:'frosting'},
+  cupcake:{top:'pie', pants:'#f2efe6', boots:'#c8322b', head:'piecrust'},   // (the cherry pie slice; its id is still 'cupcake' so old saves keep it)
   dave:   {top:'cat', pants:'#c8442a', boots:'#e86a4a', head:'cat', tail:true},          // Dave: a red cat
   john:   {top:'#f4f4f0', pants:'#3a5f9e', boots:'#3b2a1e', head:'cap', arms:true},        // John: red cap, white tee, jeans, boots
 };
@@ -174,9 +174,10 @@ function drawHero(c,g=ctx,look=heroLook()){
     F('#4fd8ff',3,11,2,2); F('#ffd84d',7,11,2,1); F('#1d1d22',2,12,8,1); F('#f2f2ee',3,13,7,1)                        // a blue square, a gold bar, an uneven hem
     const tw=Math.floor(time/180);
     for(const [sx,sy,k] of [[-4,0,0],[13,4,1],[11,-4,2],[-2,13,3],[13,14,4]]){ if((tw+k)%3)continue; F('#ffffff',sx,sy,1,1); F('#ffffff',sx-1,sy+1,3,1); F('#ffffff',sx,sy+2,1,1); F('#fff3a8',sx,sy+1,1,1)} }   // sparkles
-  else if(L.top==='cupcake'){   // a big pleated cupcake wrapper from the chest to the knees, little arms poking out
-    for(let yy=7;yy<16;yy++){const inset=Math.floor((yy-7)/3); F('#e0b46a',-1+inset,yy,14-inset*2,1)}
-    for(let xx=0;xx<12;xx+=2)F('#b8863e',xx+(xx>5?0:0),8,1,8); F('#f2d49a',-1,7,14,1); F('#b8863e',1,15,10,1);
+  else if(L.top==='pie'){   // a big slice of cherry pie from the chest to the knees: lattice on top, red filling and cherries, golden crust, little arms poking out
+    F('#e8b866',-1,7,14,2); for(let xx=-1;xx<13;xx+=3)F('#c98a3a',xx,7,1,2); F('#f6d48e',-1,7,14,1);                       // the lattice top
+    F('#b8202a',-1,9,14,5); F('#d8323c',0,9,12,1); for(const [cx,cy] of [[1,10],[5,11],[9,10],[3,12],[10,12],[7,9]]){F('#7a1018',cx,cy,2,2); F('#ff7a80',cx,cy,1,1)}   // filling, cherries
+    F('#d9a050',-1,14,14,2); F('#b8803a',-1,15,14,1); for(let xx=0;xx<13;xx+=2)F('#f0c47a',xx,14,1,1); F('#e8b866',12,8,1,7);   // the bottom crust, a fluted edge
     F('#f0c6a0',-2,9,1,3); F('#f0c6a0',13,9,1,3)}
   else if(L.top==='ginghouse'){   // the walls of a gingerbread house from the shoulders to the knees: icing on the corners, gumdrop trim, two frosted windows, a little arched candy door
     F('#b8743a',-1,7,14,9); F('#a0622e',-1,15,14,1); F('#c98a4e',0,7,12,1);
@@ -233,11 +234,13 @@ function drawHero(c,g=ctx,look=heroLook()){
     if(c.dir==='left'){F(eye,3,4,1,1); F('#b5654f',3,6,1,1)}
     if(c.dir==='right'){F(eye,8,4,1,1); F('#b5654f',8,6,1,1)}
     return }
-  if(L.head==='frosting'){   // a giant swirl of pink frosting all around the face, sprinkles, cherry on top
-    const P1='#f39ac0', P2='#fcc9de';
-    F(P1,-1,3,14,5); F(P1,0,0,12,4); F(P1,2,-3,8,3); F(P1,4,-5,4,2);
-    F(P2,1,1,4,1); F(P2,3,-2,3,1); F(P2,5,-4,2,1); F(P2,0,5,3,1); F(P2,9,4,3,1);
-    for(const [sx,sy,col] of [[1,4,'#4fbf73'],[10,2,'#5fa8e8'],[3,-2,'#f4d35e'],[8,-3,'#ffffff'],[11,6,'#e54b4b'],[0,1,'#5fa8e8'],[6,-4,'#4fbf73']])F(col,sx,sy,1,1);
+  if(L.head==='piecrust'){   // a golden fluted crust all round the face like a hood, lattice over the top, whipped cream and a cherry on top
+    const C1='#e0aa58', C2='#c98a3a', C3='#f6d48e';
+    F(C1,-1,3,14,5); F(C1,0,0,12,4); F(C1,2,-2,8,2);
+    for(let xx=0;xx<12;xx+=3){F(C2,xx,-1,1,5); F(C3,xx+1,0,1,1)} F(C2,0,1,12,1); F(C2,0,3,12,1);   // lattice strips
+    for(let yy=3;yy<8;yy+=2){F(C3,-1,yy,1,1); F(C3,12,yy,1,1)}                                         // the fluted edge
+    F('#b8202a',-1,6,2,2); F('#b8202a',11,6,2,2);                                                        // a little filling peeking out
+    F('#fbf7ee',3,-4,6,2); F('#fbf7ee',4,-5,4,1); F('#e8e2d4',3,-3,6,1);                                   // whipped cream
     F('#c8322b',5,-8,3,3); F('#e85a50',5,-8,1,1); F('#2f8a4a',7,-10,1,2);   // cherry
     if(c.dir==='up')return;
     if(c.dir==='down'){F(skin,3,2,6,5); F(eye,4,4,1,1); F(eye,7,4,1,1); F('#b5654f',5,6,2,1); F('#f2a7a0',3,5,1,1); F('#f2a7a0',8,5,1,1)}

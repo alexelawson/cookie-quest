@@ -1,11 +1,14 @@
-// The kitchen: a room you walk into from the front door. Baking happens at the counter.
+// The kitchen: the house you walk into from the front door (kitchen, dining room, living room). Baking happens at the island.
+// the layout of the house (game pixels): see the painting below
+const KIT={W:320, H:168, FLOOR:58, PIER:{x:150,w:6}, ISLAND:{x:36,y:86,w:64,h:20}, TABLE:{x:168,y:96,w:58,h:16}, SOFA:{x:250,y:96,w:54,h:16},
+  TREE:{x:306,y:110}, DOOR:{x:186,w:24}, BAKE_AT:{x:88,y:113}, EXIT_AT:{x:198,y:160}, PARTY_AT:{x:140,y:140}};
 const KIT_TRIGGERS=[
-  {z:R(52,54,24,8),   label:'Start baking',         act:()=>startBaking()},
-  {z:R(124,54,28,8),  label:'Check the oven',       act:()=>say1(KITCHEN.oven)},
-  {z:R(158,54,26,8),  label:'Read the recipe card', act:()=>readRecipe()},
-  {z:R(184,112,34,12),label:'Look at the tree',     act:()=>say1(KITCHEN.tree)},
+  {z:R(76,106,26,10),  label:'Start baking',         act:()=>startBaking()},     // at the island, by the mixing bowl
+  {z:R(132,58,18,10),  label:'Check the oven',       act:()=>say1(KITCHEN.oven)},
+  {z:R(118,58,14,10),  label:'Read the recipe card', act:()=>readRecipe()},     // it's on the fridge
+  {z:R(292,104,26,14), label:'Look at the tree',     act:()=>say1(KITCHEN.tree)},
 ];
-const BAKE_MARK={x:64,y:44,dir:'down',text:'BAKE'};
+const BAKE_MARK={x:89,y:78,dir:'down',text:'BAKE'};
 const say1=t=>showDialog({place:KITCHEN.place,speaker:KITCHEN.speaker,pages:[t],actions:[CLOSE]});
 function readRecipe(){
   const lines=ITEMS.map(i=>(have[i.key]?'✓ ':'◻ ')+i.label).join('\n');
@@ -23,22 +26,23 @@ function playAgain(){ have={};save();renderBasket();farmReset();fargo.won=false;
 
 // ---------- everyone came over ----------
 // where they stand in the kitchen (feet position). Drawn with each place's own sprite.
+// Spread through the house the way people are at a party: round the island, at the dining table, by the fire.
 const CROWD=[
-  {name:'Keelan',x:30,y:86, draw:(x,y,d)=>drawKeelan({x,y,dir:d||'down',moving:false,step:0})},
-  {name:'Alex',x:84,y:68,  draw:(x,y)=>drawAlex(x,y,kit.party?'happy':'ok')},   // she walks over to hug Joe at the end (kit.alex)
-  {name:'Lars',x:58,y:128, draw:(x,y,d)=>drawLars({x,y,dir:d||'right',moving:false,step:0})},
-  {name:'Jack',x:150,y:86, draw:(x,y)=>drawJack(x,y)},
-  {name:'Margie',x:168,y:92, draw:(x,y)=>drawMargie(x,y)},
-  {name:'John',x:166,y:130, draw:(x,y,d)=>drawJohn({x,y,dir:d||'left',moving:false,step:0})},
-  {name:'Lil Q',x:184,y:146, draw:(x,y)=>drawBob(x,y)},
-  {name:'Trail John',x:140,y:150, draw:(x,y,d)=>drawTrailJohn(x,y,d||'down')},
-  {name:'Brian',x:72,y:150, draw:(x,y)=>drawBrian(x,y,'down')},
-  {name:'Viking',x:204,y:136, draw:(x,y)=>drawVikingStanding(x,y,'norse')},
-  {name:'Football Viking',x:212,y:152, draw:(x,y)=>drawVikingStanding(x,y,'football','21')},
-  {name:'Logan',x:40,y:110, draw:(x,y)=>drawLogan(x,y)},
-  {name:'Ethan',x:132,y:150, draw:(x,y,d)=>drawEthan(x,y,d||'down')},
-  {name:'Maureen',x:150,y:148, draw:(x,y,d)=>drawMaureen(x,y,d||'down')},
-  {name:'Jackie',x:120,y:72, draw:(x,y,d)=>drawJackie(x,y,d||'down'), needs:'metJackie'},
+  {name:'Keelan',x:126,y:70, draw:(x,y,d)=>drawKeelan({x,y,dir:d||'down',moving:false,step:0})},     // leaning by the fridge
+  {name:'Alex',x:108,y:120,  draw:(x,y)=>drawAlex(x,y,kit.party?'happy':'ok')},   // she walks over to hug Joe at the end (kit.alex)
+  {name:'Lars',x:46,y:124, draw:(x,y,d)=>drawLars({x,y,dir:d||'right',moving:false,step:0})},        // at the island stools
+  {name:'Jack',x:176,y:92, draw:(x,y)=>drawJack(x,y)},                                                // round the dining table
+  {name:'Margie',x:204,y:92, draw:(x,y)=>drawMargie(x,y)},
+  {name:'John',x:220,y:128, draw:(x,y,d)=>drawJohn({x,y,dir:d||'left',moving:false,step:0})},
+  {name:'Lil Q',x:178,y:68, draw:(x,y)=>drawBob(x,y)},                                               // admiring the hutch
+  {name:'Trail John',x:272,y:68, draw:(x,y,d)=>drawTrailJohn(x,y,d||'down')},                        // warming up at the fire
+  {name:'Brian',x:222,y:66, draw:(x,y)=>drawBrian(x,y,'down')},                                      // looking out at the snow
+  {name:'Viking',x:298,y:132, draw:(x,y)=>drawVikingStanding(x,y,'norse')},
+  {name:'Football Viking',x:282,y:140, draw:(x,y)=>drawVikingStanding(x,y,'football','21')},
+  {name:'Logan',x:254,y:132, draw:(x,y)=>drawLogan(x,y)},
+  {name:'Ethan',x:110,y:98, draw:(x,y,d)=>drawEthan(x,y,d||'left')},                                 // at the cooktop end of the island (grill master)
+  {name:'Maureen',x:26,y:100, draw:(x,y,d)=>drawMaureen(x,y,d||'right')},                            // checking the island's other end (precise baker)
+  {name:'Jackie',x:240,y:104, draw:(x,y,d)=>drawJackie(x,y,d||'down'), needs:'metJackie'},
 ];
 // two kinds of Vikings: the old Norse kind (iron helmet, fur, beard, shield) and the football kind (purple and gold, pads, facemask)
 function drawVikingStanding(x,y,kind='norse',num='7'){
@@ -182,14 +186,14 @@ addEventListener('keydown',e=>{ if(!bake.open)return;
   if(e.code!=='Tab'){ e.preventDefault(); e.stopImmediatePropagation() } },true);
 
 // ---------- the party: Alex hugs Joe, everyone talks, the crown, then THE COOKIE DANCE ----------
-const PARTY={WALK:1300, HUG:2600, BEAT:420, LOOPS:3};   // the dance is 8 beats, done LOOPS times before the credits roll
-// THE COOKIE DANCE: everyone in the kitchen, Joe and Alex side by side in front of the table, three times through; then the credits
+const PARTY={WALK:1300, HUG:2600, BEAT:420, LOOPS:4};   // the dance is 8 beats a phrase, LOOPS phrases, then the credits roll
+// THE COOKIE DANCE: everyone lines up in the middle of the house (Joe and Alex in front), four phrases, each its own move; then the credits
 function startCookieDance(){ kit.dance=true; kit.danceAt=time; kit.danceLeft=PARTY.BEAT*8*PARTY.LOOPS; paused=true; prompt.hidden=true; closeDialog();
-  P.x=124; P.y=140; P.dir='down'; kit.alex={x:100,y:140}; playMusic() }
+  P.x=KIT.PARTY_AT.x+8; P.y=KIT.PARTY_AT.y+14; P.dir='down'; kit.alex={x:KIT.PARTY_AT.x-8,y:KIT.PARTY_AT.y+14}; kit.danceFrom={}; kit.notes=[]; kit.claps=[]; playMusic() }
 // first, the taste test: Ethan (designated grill master) and Maureen (a very precise baker) try one. Everyone holds their breath.
-const TASTE={WALK:1200, NERVOUS:2800, SPOT:{Ethan:{x:92,y:128}, Maureen:{x:132,y:128}}};
+const TASTE={WALK:1200, NERVOUS:2800, SPOT:{Ethan:{x:KIT.PARTY_AT.x-18,y:KIT.PARTY_AT.y-6}, Maureen:{x:KIT.PARTY_AT.x+18,y:KIT.PARTY_AT.y-6}}};
 function startParty(){
-  have.baked=true; save(); kit.party=false; kit.dance=false; sfx('ding'); P.x=112; P.y=134; P.dir='down';
+  have.baked=true; save(); kit.party=false; kit.dance=false; sfx('ding'); P.x=KIT.PARTY_AT.x; P.y=KIT.PARTY_AT.y; P.dir='down';
   const A=CROWD.find(c=>c.name==='Alex'); kit.alex={x:A.x,y:A.y}; kit.hugT=0; kit.hugging=false; paused=true; prompt.hidden=true;
   kit.taste={phase:'walk', t:0}; kit.tasters={};
 }
@@ -217,192 +221,262 @@ function kitCaption(){
   if(t!==captionShown){ $('captionWho').textContent=t===KITCHEN.hug?KITCHEN.place:KITCHEN.captionPlace; $('captionText').textContent=t; captionShown=t } el.hidden=false;
 }
 function partyTick(dt){
-  if(!kit.hugging)return; kit.hugT+=dt; const A=CROWD.find(c=>c.name==='Alex'), u=Math.min(1,kit.hugT/PARTY.WALK), tx=104, ty=135;
+  if(!kit.hugging)return; kit.hugT+=dt; const A=CROWD.find(c=>c.name==='Alex'), u=Math.min(1,kit.hugT/PARTY.WALK), tx=KIT.PARTY_AT.x-8, ty=KIT.PARTY_AT.y+1;
   kit.alex={x:A.x+(tx-A.x)*u, y:A.y+(ty-A.y)*u};
   if(kit.hugT>PARTY.WALK&&!kit.hugSound){kit.hugSound=true; sfx('hug')}
   if(kit.hugT>PARTY.WALK+PARTY.HUG){ kit.hugging=false; kit.hugged=true; const lines=KITCHEN.party.map(([sp,t,face])=>[sp,t,face]); if(have.icecream)lines.splice(4,0,['Lars',KITCHEN.icecreamLine]);   // the ice cream Lars found on the roof
     say(lines,()=>{ kit.crownT=1600 }) }
 }
-// the dance: an 8-beat loop everyone does together. step left, step right, hop hop, cookies up, spin
+// the line-up: two rows of everyone behind Joe and Alex, on the open floor between the island and the front door
+function danceSpot(i){ const vis=CROWD.filter(c=>c.name!=='Alex'&&(!c.needs||have[c.needs])), k=vis.indexOf(CROWD[i]), A=KIT.PARTY_AT;
+  if(CROWD[i].name==='Alex')return {x:A.x-8,y:A.y+14,row:0,col:3};
+  const row=k%2, col=k>>1; return {x:A.x+(col-3)*22+(row?11:0)-(row?0:0), y:A.y-(row?14:0), row:row+1, col} }
+// the dance itself, beat by beat. Phrase 1: everyone gathers, step-touch with claps, two hops, cookies up, a spin.
+// Phrase 2: the wave, rolling across the rows, then cookies up. Phrase 3: the rows step opposite ways, cookies raised, spin.
+// Phrase 4: a hop on every beat with cookies held high, Joe and Alex spinning, and a big finish.
+function danceBeat(){ const t=(time-kit.danceAt)/PARTY.BEAT; return {t, phrase:Math.min(PARTY.LOOPS-1,Math.floor(t/8)), beat:Math.floor(t)%8, f:t%1} }
 function danceMove(i){
   if(!kit.dance)return {dx:0,dy:kit.party&&!kit.hugging?-Math.abs(Math.sin(time/170+i*.8))*4:0,cookie:false,dir:null};
-  const t=(time-kit.danceAt)/PARTY.BEAT, beat=Math.floor(t)%8, f=t%1, hop=-Math.sin(f*Math.PI)*6;
-  if(beat<2)return {dx:-3,dy:0,cookie:false,dir:'left'};
-  if(beat<4)return {dx:3,dy:0,cookie:false,dir:'right'};
+  const {t,phrase,beat,f}=danceBeat(), hop=-Math.sin(f*Math.PI)*6, sp=i>=0?danceSpot(i):{row:0,col:3.5};
+  const spin=['left','up','right','down'][Math.floor(f*4)];
+  if(phrase===1){   // the wave
+    if(beat<6){ const ph=t%8-sp.col*.7-sp.row*.35; return {dx:0,dy:ph>0&&ph<1?-Math.sin(ph*Math.PI)*7:0,cookie:false,dir:'down'} }
+    return {dx:0,dy:-2,cookie:true,dir:beat===7?spin:'down'} }
+  if(phrase===2){ const way=sp.row%2?-1:1;   // the rows step opposite ways
+    if(beat<4)return {dx:(beat%2?3:-3)*way,dy:0,cookie:beat>=2,dir:(beat%2?way>0?'right':'left':way>0?'left':'right')};
+    if(beat<7)return {dx:0,dy:hop*.6,cookie:true,dir:'down'};
+    return {dx:0,dy:-2,cookie:true,dir:spin} }
+  if(phrase===3){   // the finale
+    if(beat<7)return {dx:0,dy:hop,cookie:true,dir:i<0||CROWD[i].name==='Alex'?spin:'down'};
+    return {dx:0,dy:-3,cookie:true,dir:'down'} }
+  if(beat<2)return {dx:0,dy:0,cookie:false,dir:'down'};   // (walking into place)
+  if(beat<4)return {dx:beat===2?-3:3,dy:0,cookie:false,dir:beat===2?'left':'right'};
   if(beat<6)return {dx:0,dy:hop,cookie:false,dir:'down'};
   if(beat===6)return {dx:0,dy:-2,cookie:true,dir:'down'};
-  return {dx:0,dy:-2,cookie:true,dir:['left','up','right','down'][Math.floor(f*4)]};   // spin!
+  return {dx:0,dy:-2,cookie:true,dir:spin};   // spin!
+}
+// where someone stands right now: their spot at the party, walking into the line-up over the first two beats of the dance
+function crowdPos(c,i){ const base=(c.name==='Alex'&&kit.alex)?kit.alex:(kit.tasters&&kit.tasters[c.name])||c;
+  if(!kit.dance)return base; const to=danceSpot(i), from=kit.danceFrom[c.name]||(kit.danceFrom[c.name]={x:base.x,y:base.y}), u=Math.min(1,(time-kit.danceAt)/(PARTY.BEAT*1.6));
+  return {x:from.x+(to.x-from.x)*u, y:from.y+(to.y-from.y)*u} }
+// the dance's extras: claps that sparkle, music notes drifting up, colored lights sweeping the floor, confetti on every new phrase
+function danceExtras(dt){
+  if(!kit.dance)return; const {phrase,beat,f}=danceBeat(), key=phrase*8+beat;
+  if(key!==kit.lastBeat){ kit.lastBeat=key;
+    if(beat===0&&phrase>0||key===2){ const [cx]=kitCam(); for(let j=0;j<40;j++)kit.confetti.push({x:cx+Math.random()*VW,y:-Math.random()*60,v:.03+Math.random()*.04,c:['#e54b4b','#f4d35e','#4fbf73','#5fa8e8','#e54b7a','#ffffff'][j%6]}) }
+    if(phrase===0&&(beat===2||beat===3)||phrase===2&&beat<2){ CROWD.forEach((c,i)=>{ if(c.needs&&!have[c.needs])return; const p=crowdPos(c,i); kit.claps.push({x:p.x,y:p.y-14,t:0}) }); kit.claps.push({x:P.x,y:P.y-14,t:0}) }
+    if(Math.random()<.8)kit.notes.push({x:KIT.PARTY_AT.x-60+Math.random()*120,y:KIT.PARTY_AT.y+10,t:0,c:['#e54b7a','#5fa8e8','#f4d35e'][key%3]}) }
+  for(const n of kit.notes){n.t+=dt; n.y-=dt*.02; n.x+=Math.sin(n.t/200)*.15} kit.notes=kit.notes.filter(n=>n.t<1800);
+  for(const c of kit.claps)c.t+=dt; kit.claps=kit.claps.filter(c=>c.t<260);
+}
+function drawDanceExtras(){ if(!kit.dance)return; const F=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+  for(const c of kit.claps){ const k=c.t/260, r=2+k*4; ctx.globalAlpha=1-k; for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])F('#fff6b0',c.x+dx*r,c.y+dy*r,1,1); ctx.globalAlpha=1 }
+  for(const n of kit.notes){ ctx.globalAlpha=Math.max(0,1-n.t/1800); F(n.c,n.x,n.y,1.5,1.5); F(n.c,n.x+1,n.y-4,.5,4.5); F(n.c,n.x+1,n.y-4,2,.75); ctx.globalAlpha=1 }
 }
 function drawCookie(x,y){ const F=(c,dx,dy,w,h)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)+dx,Math.round(y)+dy,w,h)};
   F('#c98a3a',-3,-2,6,4); F('#c98a3a',-2,-3,4,6); F('#5a3220',-1,-2,1,1); F('#5a3220',1,0,1,1); F('#5a3220',-2,1,1,1); F('#e0a85a',-2,-2,2,1);
   if(have.sprinkles){F('#e54b7a',0,-2,1,1); F('#5fa8e8',-1,0,1,1); F('#f4d35e',2,1,1,1)} }
-let danceBanner=null;
+// the camera (the house is wider than the screen)
+function kitCam(){ const cam=(p,size,view)=>size<=view?Math.round((size-view)/2):Math.round(Math.max(0,Math.min(size-view,p-view/2))); return [cam(P.x,KIT.W,VW),cam(P.y,KIT.H,VH)] }
+// THE COOKIE DANCE banner across the top of the screen: red with gold edges and bulbs that chase in time with the beat
 function drawDanceBanner(){
-  if(!danceBanner){ const t=KITCHEN.danceTitle, w=textW(t)+6; danceBanner=document.createElement('canvas'); danceBanner.width=w; danceBanner.height=9;
-    const g=danceBanner.getContext('2d'); g.fillStyle='#d4473c'; g.fillRect(0,0,w,9); g.fillStyle='#f4d35e'; g.fillRect(0,0,w,1); g.fillRect(0,8,w,1); pixText(g,t,3,2,'#ffffff') }
-  const s=2, w=danceBanner.width*s, x=Math.round((224-w)/2), y=4+Math.round(Math.sin(time/200)*2);
-  ctx.imageSmoothingEnabled=false; ctx.drawImage(danceBanner,x,y,w,danceBanner.height*s);
-  for(let k=0;k<2;k++)drawCookie(x-8+k*(w+16),y+9+Math.sin(time/150+k)*3);
+  const [cx,cy]=kitCam(), t=KITCHEN.danceTitle, w=textW(t)*2+14, x=cx+Math.round((VW-w)/2), y=cy+4+Math.round(Math.sin(time/200)*1.5), F=(c,a,b,ww,hh)=>{ctx.fillStyle=c;ctx.fillRect(a,b,ww,hh)};
+  F('rgba(0,0,0,.3)',x+1.5,y+1.5,w,15); F('#d4473c',x,y,w,15); F('#e8604a',x,y+1,w,1); F('#f4d35e',x,y,w,.75); F('#f4d35e',x,y+14.25,w,.75); F('#b0382f',x,y+12.5,w,1.5);
+  const step=Math.floor((time-kit.danceAt)/(PARTY.BEAT/2));
+  for(let k=0,b=x+1.5;b<x+w-1;b+=3,k++){ const on=(k+step)%3===0; F(on?'#fff6b0':'#a8762a',b,y+.75,1,.75); F(on?'#fff6b0':'#a8762a',b,y+13.5,1,.75) }
+  ctx.save(); ctx.translate(x+7,y+3); ctx.scale(2,2); pixText(ctx,t,0,0,'#ffffff'); ctx.restore();
+  for(let k=0;k<2;k++)drawCookie(x-8+k*(w+16),y+8+Math.sin(time/150+k)*3);
 }
 function drawHug(){
-  if(!(kit.hugging&&kit.hugT>PARTY.WALK))return; const t=kit.hugT-PARTY.WALK, x=108, y=104-Math.min(10,t/60), s=1+Math.sin(t/120)*.15;
+  if(!(kit.hugging&&kit.hugT>PARTY.WALK))return; const t=kit.hugT-PARTY.WALK, x=KIT.PARTY_AT.x-4, y=KIT.PARTY_AT.y-30-Math.min(10,t/60), s=1+Math.sin(t/120)*.15;
   const F=(c,dx,dy,w,h)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+dx*s),Math.round(y+dy*s),Math.ceil(w*s),Math.ceil(h*s))};   // a big pink heart over the hug
   F('#e54b7a',-6,-4,5,4); F('#e54b7a',1,-4,5,4); F('#e54b7a',-7,-2,14,4); F('#e54b7a',-5,2,10,2); F('#e54b7a',-3,4,6,2); F('#e54b7a',-1,6,2,1); F('#ffb3c9',-5,-3,2,2);
   for(let k=0;k<5;k++){const ph=((t/900)+k*.2)%1; ctx.fillStyle=`rgba(229,75,122,${1-ph})`; const hx=x-20+k*10, hy=y+20-ph*30; ctx.fillRect(hx,hy,2,2); ctx.fillRect(hx+3,hy,2,2); ctx.fillRect(hx,hy+1,5,2); ctx.fillRect(hx+1,hy+3,3,1)}
 
 }
 
-const kitBg=document.createElement('canvas'); kitBg.width=224; kitBg.height=168;
-(function(){
-  // an old New England farmhouse kitchen: warm plaster walls between dark hand-hewn posts and beams, a black-framed window over a deep
-  // apron sink, grey-green cabinets with brass pulls, butcher-block counters, handmade tile, open shelves (a plate rack, baskets, a round
-  // bread board), a steel range under a wood hood, the fridge (the recipe card is stuck to it), a stone fireplace with a fire going,
-  // dark wide-plank floors and a worn red rug under an oval farm table with black spindle chairs.
-  const g=kitBg.getContext('2d'), F=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-  // plaster walls
-  F('#ece3cf',0,0,224,58); for(let i=0;i<70;i++)F(rnd()<.5?'#e4dac4':'#f2ead8',rnd()*224|0,6+rnd()*50|0,2+rnd()*6|0,1);
-  const beam=(x,y,w,h)=>{F('#5a3d26',x,y,w,h); if(w>h){F('#6f4d31',x,y,w,1); F('#3f2a19',x,y+h-1,w,1); for(let i=0;i<w/9;i++)F('#4a3120',x+rnd()*w|0,y+1+rnd()*(h-2)|0,5+rnd()*6|0,1)} else {F('#6f4d31',x,y,1,h); F('#3f2a19',x+w-1,y,1,h); for(let i=0;i<h/7;i++)F('#4a3120',x+1,y+rnd()*h|0,w-2,1)}};
-  beam(0,0,224,5); beam(0,5,4,53); beam(220,5,4,53); beam(153,5,3,53); beam(186,5,3,53);                    // the ceiling beam and the posts
-  for(let x=2;x<224;x+=5)F(x%10?'#3d8443':'#2f6b36',x,5,4,2);                                          // a pine garland along it...
-  for(let x=4;x<224;x+=8)F(['#e54b4b','#f4d35e','#3d8ad6','#4d9a50'][(x/8|0)%4],x,7+((x/8|0)%2),2,2);   // ...with Christmas lights
-  // handmade cream tile behind the counter (every tile a slightly different white)
-  for(let y=24;y<34;y+=3)for(let x=6;x<120;x+=4){const t=rnd(); F(t<.3?'#f1eadb':t<.6?'#e8e0cf':'#f6f0e3',x,y,4,3)} for(let y=24;y<34;y+=3)F('#d6ccb8',6,y,114,1); for(let x=6;x<120;x+=4)F('#d6ccb8',x,24,1,10);
-  // the window: black steel frame, six panes, snow falling outside; a rolled linen shade
-  F('#1f2024',23,8,38,26); F('#1e2a4a',25,10,34,22); F('#2b3a63',25,25,34,7);
-  for(let i=0;i<16;i++)F('#e9eef7',25+rnd()*34|0,10+rnd()*22|0,1,1);
-  F('#e9eef7',25,30,34,2); F('#1f2024',36,10,1,22); F('#1f2024',47,10,1,22); F('#1f2024',25,20,34,1);
-  F('#e6dfcf',24,9,36,3); F('#d2c9b4',24,11,36,1); F('#f2ecdf',24,9,36,1);
-  F('#3a3b40',22,34,40,1);                                                                              // the sill
-  // butcher-block counter
-  F('#c9975e',6,34,114,7); for(let x=6;x<120;x+=4)F('#b9874f',x,34,1,7); F('#dcae74',6,34,114,1); F('#9e6d3c',6,40,114,2);
-  // grey-green shaker cabinets, brass pulls
-  F('#5c655c',6,42,114,16); F('#4a524a',6,42,114,1);
-  const door=(x,w)=>{F('#69736a',x,44,w,12); F('#7a857b',x,44,w,1); F('#7a857b',x,44,1,12); F('#4e574e',x+w-1,44,1,12); F('#4e574e',x,55,w,1); F('#5f695f',x+2,46,w-4,8); F('#4e574e',x+2,46,w-4,1); F('#4e574e',x+2,46,1,8); F('#d9b55a',x+(w>>1)-1,44,3,1)};
-  door(8,14); door(64,17); door(83,17); door(102,16);
-  F('#fbfaf6',24,36,36,13); F('#d9d5ca',24,48,36,1); F('#eceae3',25,37,34,2); F('#cfcbc0',24,36,1,13); F('#cfcbc0',59,36,1,13); F('#e3e0d7',26,40,32,1);   // the apron-front sink
-  F('#c9a24a',41,25,2,9); F('#c9a24a',41,24,6,2); F('#c9a24a',46,25,1,3); F('#e6c876',41,24,1,10); F('#c9a24a',38,32,2,2); F('#c9a24a',44,32,2,2);   // a brass gooseneck faucet
-  F('#2e2620',6,57,114,1);                                                                              // toe kick shadow
-  // on the counter: a mixing bowl of dough, a crock of wooden spoons, eggs in a wire basket, a cutting board leaning on the tile
-  F('#f6f4ee',66,28,16,8); F('#dedad0',67,34,14,2); F('#d8b46a',69,27,10,2); F('#3a5f9e',66,30,16,1);
-  F('#eceae3',100,29,8,6); F('#cfcbc0',100,34,8,1); F('#c9975e',101,25,2,5); F('#a8763f',104,24,2,6); F('#c9975e',106,26,1,4);
-  F('#3a3b40',86,31,12,4); F('#55565c',86,31,12,1); F('#fff8ec',88,29,3,3); F('#e9c9a0',92,29,3,3); F('#fff8ec',95,30,2,2);
-  F('#d9b27c',10,32,12,2); F('#8a5a34',8,32,2,2); F('#8a5a34',22,32,2,2);                                 // the rolling pin
-  // open shelves: thick oak on black iron brackets. Up top a plate rack and a basket; below, bowls, a pitcher, mugs
-  for(const y of [12,21]){F('#8a5f34',68,y,50,2); F('#a8763f',68,y,50,1); F('#26272b',71,y+2,1,3); F('#26272b',72,y+2,2,1); F('#26272b',114,y+2,1,3); F('#26272b',112,y+2,2,1)}
-  F('#6b4a2f',70,6,22,6); F('#8a5f34',70,6,22,1); for(let x=72;x<91;x+=3){F('#fbfaf6',x,7,2,5); F('#d9d5ca',x+1,7,1,5)}       // the plate rack
-  F('#b08850',96,7,12,5); F('#c9a06a',96,7,12,1); for(let x=97;x<108;x+=2)F('#8a6a3a',x,8,1,4); F('#8a6a3a',99,5,6,1); F('#8a6a3a',98,6,1,1); F('#8a6a3a',105,6,1,1);   // a woven basket
-  F('#b5654f',111,8,5,4); F('#8a4a3a',111,11,5,1); F('#3d8443',112,4,1,4); F('#4d9a50',114,3,1,5);                              // rosemary in terracotta
-  for(const x of [70,78]){F('#fbfaf6',x,17,6,4); F('#d9d5ca',x+1,20,4,1); F('#eceae3',x,17,6,1)}                              // bowls
-  F('#fbfaf6',87,15,5,6); F('#d9d5ca',91,16,1,4); F('#fbfaf6',86,15,1,1); F('#d9d5ca',92,17,2,1); F('#d9d5ca',93,18,1,2);     // an ironstone pitcher
-  for(const x of [97,103]){F('#fbfaf6',x,16,4,5); F('#d9d5ca',x+4,17,1,2)} F('#b8733a',109,16,7,5); F('#d08a4a',109,16,7,1); F('#8a5522',109,20,7,1);   // mugs, a copper pot
-  // a round bread board leaning on the tile
-  F('#b9874f',109,25,8,9); F('#b9874f',108,27,10,6); F('#c9975e',110,26,6,7); F('#8a5f34',112,23,2,2);
-  // a cast-iron skillet on a hook
-  F('#26272b',65,13,1,2); F('#2b2b2f',62,15,7,6); F('#3a3a40',63,16,5,4); F('#2b2b2f',65,21,2,4);
-  // the range: stainless steel, black glass door, chunky knobs; a steel hood above
-  F('#ece3cf',124,7,26,6); F('#8a5f34',120,13,34,6); F('#a8763f',120,13,34,1); F('#6b4a2f',120,18,34,1); for(let x=124;x<152;x+=7)F('#7a5230',x,14,1,4); F('#6b4a2f',121,19,2,3); F('#6b4a2f',151,19,2,3); F('#ffe9a8',128,19,18,1);   // a plaster chimney over a wood hood on corbels
-  F('#c3c9d2',122,26,30,32); F('#e2e6ec',122,26,1,32); F('#9aa3b0',151,26,1,32); F('#7d8694',122,57,30,1);
-  F('#2b2b2f',124,27,26,4); for(const x of [126,138]){F('#1d1d22',x,28,8,2); F('#45454c',x+1,28,6,1)}       // burner grates
-  F('#9aa3b0',124,32,26,2); for(const x of [126,131,136,141,146])F('#26272b',x,32,2,2);                     // knobs
-  F('#1d2026',126,36,22,16); F('#e2e6ec',126,35,22,1); F('#7d8694',125,35,1,18); F('#7d8694',148,35,1,18);  // the oven door: black glass, a steel handle
-  F('#3a3226',128,46,18,4); F('#4a3f30',128,46,18,1); F('#e86a2a',129,52,16,1); F('#9aa3b0',124,54,26,2);
-  // the fridge: stainless French doors, a freezer drawer; the recipe card is stuck on with a magnet
-  F('#aeb5bf',156,6,30,52); F('#c9ced6',157,7,28,50); F('#e2e6ec',157,7,28,1); F('#7d8694',156,57,30,1);
-  F('#9aa3b0',170,8,1,36); F('#9aa3b0',157,44,28,1); F('#7d8694',168,14,1,24); F('#7d8694',172,14,1,24); F('#7d8694',162,47,18,1);   // door seam, handles
-  F('#d6dbe2',159,9,2,34); F('#d6dbe2',173,9,2,34);
-  F('#fffdf6',159,31,10,11); for(let y=34;y<41;y+=2)F('#d0605a',160,y,8,1); F('#c8322b',163,30,2,2);         // the recipe card
-  F('#f4d35e',176,20,5,5); F('#3d8ad6',178,29,4,4); F('#e54b7a',175,36,3,3);                               // a few magnets and a drawing
-  // the fireplace: fieldstone, a hewn mantel with stockings, the wreath above it (the fire itself flickers: see under())
-  for(let y=27;y<58;y+=4)for(let x=190+((y-27)/4%2?-3:0);x<220;x+=7){const t=rnd(), x0=Math.max(190,x), w=Math.min(220,x+7)-x0; F(t<.3?'#9a9488':t<.6?'#aba598':'#8a8478',x0,y,w,4); F('#6f6a60',x0,y+3,w,1); F('#6f6a60',x0+w-1,y,1,4); F('#bdb7aa',x0,y,w-1,1)}
-  F('#1d1814',197,38,16,20); F('#2b231c',198,39,14,19); F('#8a8478',196,36,18,2); F('#bdb7aa',196,36,18,1);                    // the firebox under a stone lintel
-  F('#3a2a1c',199,55,12,3); F('#5a3d26',200,54,10,2); F('#26272b',198,57,14,1);                                               // logs on the grate
-  beam(188,23,34,4);                                                                                                           // the mantel
-  for(const [x,c] of [[192,'#c8322b'],[216,'#2f6b36']]){F(c,x,27,3,6); F(c,x-2,31,3,2); F('#fbfaf6',x,27,3,2)}                  // two stockings
-  F('#d9b55a',199,19,2,4); F('#fbfaf6',199,17,2,2); F('#d9b55a',209,19,2,4); F('#fbfaf6',209,17,2,2);                          // brass candlesticks
-  for(let a=0;a<16;a++){const t=a/16*Math.PI*2; F(a%3?'#2f6b36':'#3d8443',205+Math.cos(t)*5-1|0,14+Math.sin(t)*5-1|0,3,3)}
-  F('#c8322b',203,18,5,2); F('#e54b4b',201,11,2,2); F('#e54b4b',209,14,2,2);
-  // a black dome pendant hanging over the sink
-  F('#26272b',42,8,1,3); F('#26272b',40,11,5,1); F('#26272b',38,12,9,2); F('#3a3b40',38,12,9,1); F('#ffe9a8',40,14,5,1);
-  // wide oak floorboards, with knots and nail heads
-  F('#96643c',0,58,224,110);
-  for(let y=58;y<168;y+=12){for(let x=((y/12|0)%3)*30-90;x<224;x+=90){const t=rnd(); F(t<.33?'#8c5c36':t<.66?'#a06e44':'#96643c',x+1,y+1,89,11); F('#6b4426',x,y,1,12)}
-    F('#6b4426',0,y,224,1); for(let x=4;x<224;x+=30)F('#4f311b',x,y+2,1,1)}
-  for(let i=0;i<180;i++)F(rnd()<.5?'#84542f':'#a87548',rnd()*224|0,59+rnd()*108|0,3+rnd()*6|0,1);       // grain
-  for(let i=0;i<10;i++){const x=rnd()*220|0, y=60+rnd()*104|0; F('#6b4426',x,y,3,2); F('#4f311b',x+1,y,1,1)}   // knots
-  F('#3f2a19',0,58,224,2); F('#6b4426',0,60,224,1); F('#8a8478',190,58,30,3); F('#bdb7aa',190,58,30,1); F('#6f6a60',190,60,30,1);   // the wall's shadow; the stone hearth
-  // a worn oriental rug under the table: brick red and cream, a border, medallions, a fringe at each end
-  {const x=60,y=88,w=104,h=56, R1='#a8423a', R2='#8f352f', C='#e8dcc0', B='#3f5a6a', Y='#d2a850';
-   F('rgba(0,0,0,.15)',x+1,y+h,w,1); F(C,x,y,w,h); F(R1,x+2,y+2,w-4,h-4); F(C,x+4,y+4,w-8,h-8); F(R1,x+6,y+6,w-12,h-12);
-   for(let k=x+3;k<x+w-3;k+=4){F(B,k,y+2,2,2); F(B,k,y+h-4,2,2)} for(let k=y+5;k<y+h-5;k+=4){F(B,x+2,k,2,2); F(B,x+w-4,k,2,2)}                 // a dotted border
-   for(const cx of [x+22,x+52,x+82])for(const cy of [y+16,y+h-17]){ for(let r=0;r<5;r++){F(C,cx-r*2,cy-4+r,r*4+1,1); F(C,cx-r*2,cy+4-r,r*4+1,1)} F(B,cx-3,cy-1,7,3); F(Y,cx-1,cy,3,1); F(R2,cx,cy-3,1,1); F(R2,cx,cy+3,1,1) }   // medallions
-   for(let k=x+10;k<x+w-8;k+=6){F(Y,k,y+8,1,1); F(Y,k+3,y+h-9,1,1); F(R2,k+2,y+28,2,1)}
-   for(let i=0;i<60;i++)F('rgba(232,220,192,.35)',x+6+rnd()*(w-12)|0,y+6+rnd()*(h-12)|0,2,1);                                                // worn patches
-   for(let yy=y+1;yy<y+h;yy+=2){F(C,x-2,yy,2,1); F(C,x+w,yy,2,1)}}
-  // door + a coir mat
-  F('#5a3a22',98,162,28,6); F('#2b1a10',100,164,24,4); F('#b08f5a',100,150,24,10); F('#3a3226',100,150,24,1); F('#3a3226',100,159,24,1); F('#3a3226',100,150,1,10); F('#3a3226',123,150,1,10); for(let x=103;x<121;x+=3)F('#9a7a48',x,152,1,6);
-  // a plant in a galvanized pail by the sink... (it sits on the floor at the end of the counter)
-  F('#9aa3b0',10,48,10,8); F('#b9bfc8',10,48,10,1); F('#7d8694',10,55,10,1); F('#7d8694',10,51,10,1); F('#3d8443',8,40,6,8); F('#4d9a50',14,38,6,10);
-  F('#5fb060',15,39,2,3); F('#2f6b36',9,44,2,3); F('#5fb060',6,43,3,2); F('#4d9a50',19,42,3,2);
-})();
-
-// table + chairs, and the Christmas tree, are depth-sorted so you can walk behind them
-function drawTable(){
-  const F=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
-  for(const x of [80,136]){F('#26272b',x,104,8,12); F('#3a3b40',x,100,8,4); F('#4a4b52',x,100,8,1); F('#26272b',x,91,8,2); for(const k of [0,2,5,7])F('#26272b',x+k,92,1,9)}   // black spindle-back chairs
-  F('rgba(0,0,0,.2)',90,118,44,2);
-  F('#4a2e1a',109,113,6,6); F('#4a2e1a',98,118,28,2); F('#5e3c22',98,118,28,1);                                                          // the trestle base
-  for(let y=0;y<15;y++){const t=(y-7)/7.5, hw=Math.round(27*Math.sqrt(Math.max(0,1-t*t))); F(y>12?'#5e3c22':'#7a4e2c',112-hw,99+y,hw*2,1); if(y<2)F('#96643c',112-hw,99+y,hw*2,1)}   // an oval top, old dark wood
-  for(const x of [96,104,120,128])F('#6b4426',x,101,1,10);
-  if(have.board){ F('rgba(0,0,0,.25)',101,112,22,1); drawBoard(ctx,100,102,22,10,have.boardPattern||[0,1,2,1,0],1); F('#3b2a1e',119,106,1,2) }   // Joe's cutting board, from Jack C's workshop
-  else { F('#fffdf6',104,103,14,8); F('#e8e2d6',104,110,14,1) }
-  if(!have.baked){F('#c98a5a',107,105,3,3); F('#c98a5a',112,106,3,3)}                // a plate of (empty) promise
-  else for(const [cx,cy] of [[106,104],[111,104],[108,106],[113,107],[106,108],[110,101]]){F('#c98a3a',cx,cy,4,3); F('#e0a85a',cx,cy,2,1); F('#5a3220',cx+2,cy+1,1,1); if(have.sprinkles)F('#e54b7a',cx+1,cy+2,1,1)}   // a pile of the real thing
-  if(have.icecream){F('#f7f2e6',122,100,6,7); F('#9a5a2a',122,103,6,2); F('#3f7a45',124,99,1,2)   // the Maple Rosemary pint
-    if(have.baked)for(const bx of [90,128]){F('#e8edf1',bx,106,8,4); F('#c4ccd3',bx+1,109,6,1); F('#f3e3c0',bx+1,103,6,4); F('#fff3dc',bx+2,103,3,1); F('#c9853a',bx+3,105,3,1); F('#3f7a45',bx+5,102,1,2); F('#c98a3a',bx+6,104,3,2)}}   // bowls: a scoop, a maple swirl, a rosemary sprig, a cookie on the side
+// ---------- the house: the ground floor of a Vermont farmhouse, kitchen, dining room and living room in a row ----------
+// Wider than the screen (it scrolls). Everything is painted at 2x (half-pixel steps) in the style of the real houses Alex sent:
+// whitewashed shiplap and timber beams in the kitchen, a butcher-block island on a near-black base with the cooktop in it under a big
+// steel-and-glass hood, cream cabinets with a soapstone top, a teal pantry cupboard, open shelves of pottery; then a long weathered
+// dining table under an iron chandelier, a walnut hutch; then white walls, a black fireplace with a log niche, a pale sofa, dark
+// wide-plank floors right through.
+const kitBg=document.createElement('canvas'); kitBg.width=KIT.W; kitBg.height=KIT.H;
+{ const g=kitBg.getContext('2d'); g.fillStyle='#ebe6da'; g.fillRect(0,0,KIT.W,KIT.FLOOR); g.fillStyle='#5e3a22'; g.fillRect(0,KIT.FLOOR,KIT.W,KIT.H-KIT.FLOOR) }   // (just a base: the real room is painted at 2x below)
+kitBg._flat=true;
+hdBg(kitBg,g=>{ const F=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}; let sd=7; const r=()=>((sd=(sd*16807)%2147483647)/2147483647);
+  const FL=KIT.FLOOR;
+  // ---- the floor: wide reclaimed planks, every board its own brown, dark gaps, nail holes, a few worn spots ----
+  F('#2e1c10',0,FL,KIT.W,KIT.H-FL);
+  for(let y=FL;y<KIT.H;y+=6.5){ let x=-r()*60; while(x<KIT.W){ const L=30+r()*50, c=['#5e3a22','#6b4428','#54331d','#74492b','#4f301b','#66402a'][r()*6|0];
+      F(c,x+.5,y+.5,L-.5,6); F('rgba(255,230,190,.07)',x+.5,y+.5,L-.5,.5); for(let k=0;k<4;k++)F('rgba(0,0,0,.12)',x+2+r()*(L-6),y+1.5+r()*4,4+r()*10,.5);
+      F('#2a1a0e',x+2,y+3,.5,.5); F('#2a1a0e',x+L-3,y+3,.5,.5); x+=L } }
+  // ---- the ceiling beam along the top and the posts ----
+  const beam=(x,y,w,h)=>{ F('#6b4c32',x,y,w,h); F('#8a6a48',x,y,w,.5); F('#3f2c1c',x,y+h-.5,w,.5); for(let i=0;i<w*h/10;i++)F(r()<.5?'#5a3e28':'#7a5a3c',x+r()*w,y+r()*h,1+r()*4,.5) };
+  // ---- KITCHEN walls: whitewashed horizontal shiplap ----
+  F('#ebe6da',0,0,150,FL); for(let y=6;y<FL;y+=3){ F('#cfc8b8',0,y,150,.5); for(let i=0;i<6;i++)F('rgba(160,140,110,.10)',r()*150,y+.5+r()*2,6+r()*14,.5) }
+  // ---- DINING + LIVING walls: white plaster, a crown moulding ----
+  F('#f3f1ec',156,0,164,FL); for(let i=0;i<60;i++)F(r()<.5?'#ece9e2':'#f8f7f3',156+r()*164,6+r()*50,3+r()*8,.5); F('#e4e0d6',156,5,164,1.5); F('#ffffff',156,5,164,.5);
+  F('#e4e0d6',0,FL-2,KIT.W,2); F('#ffffff',0,FL-2,KIT.W,.5);                                                          // baseboard
+  beam(0,0,KIT.W,5); for(let x=0;x<KIT.W;x+=2.5)F(['#2f6b36','#3d8443','#2f6b36','#4d9a50'][(x/2.5|0)%4],x,5,2.5,1.5);   // the beam, with a pine garland along it
+  beam(KIT.PIER.x,0,KIT.PIER.w,FL); beam(236,0,4,FL);                                                                    // posts between the rooms
+  // ---- kitchen: built-in cubbies on the left (mugs, jars) ----
+  F('#d9d2c2',4,8,20,48); F('#f3efe4',4,8,20,1); for(const y of [8,20,32,44]){ F('#f3efe4',4,y,20,1.5); F('#b9b1a0',4,y+1.5,20,.5) }
+  for(const [x,y,c] of [[6,15,'#f7f5ef'],[10,15,'#f7f5ef'],[15,14,'#8a6a4a'],[19,15,'#f7f5ef'],[6,27,'#7a8a96'],[11,26,'#f7f5ef'],[16,27,'#c9a24a'],[6,39,'#f7f5ef'],[11,39,'#f7f5ef'],[17,38,'#4a5a4a'],[7,51,'#f2d49a']]){ F(c,x,y,3.5,4.5); F('rgba(255,255,255,.4)',x,y,1,4.5); F('rgba(0,0,0,.2)',x+3,y,.5,4.5) }
+  // ---- cream cabinets with a soapstone top, the window over the sink ----
+  F('#5d6466',26,37,62,4); F('#737b7d',26,37,62,.5); F('#41474a',26,40.5,62,.5);                                          // soapstone
+  F('#e8e0cc',26,41,62,15); F('#d6ccb4',26,55,62,1); for(let x=26;x<88;x+=10.25){ F('#d6ccb4',x,41,.5,14); F('#f2ecdc',x+1,42.5,8.5,11); F('#e0d6c0',x+1,42.5,8.5,.5); F('#2b2b2f',x+4.5,44,1.5,.5) }   // shaker doors, black pulls
+  F('#2e2620',26,56,62,2);                                                                                               // toe kick
+  F('#ffffff',36,8,34,27); F('#cfe1f0',37.5,9.5,31,24); F('#eef4fa',37.5,26,31,7.5); for(let i=0;i<30;i++)F('#ffffff',37.5+r()*31,9.5+r()*16,.5,.5);   // the window: snow outside...
+  for(const [tx,th] of [[42,10],[50,14],[58,9],[64,12]]){ F('#3d6a4a',tx,26-th*.6,3,th*.6); F('#2f5a3a',tx+1,26-th,1,th*.4) }   // ...and spruces on the hill
+  F('#ffffff',52.75,9.5,.5,24); F('#ffffff',37.5,21,31,.5); F('#f2ead8',36.5,8.5,33,7); for(let y=10;y<15;y+=1.5)F('#e0d6c0',36.5,y,33,.5);   // muntins, a linen roman shade
+  F('#9a9488',47,37.5,16,3); F('#7a756a',47.5,38,15,2); F('#c3c9d2',54.5,30,1,7.5); F('#c3c9d2',54.5,30,4,1); F('#e2e6ec',54.5,30,.5,7);   // the sink and a steel gooseneck
+  F('#c98a3a',30,33.5,10,3.5); F('#e0a85a',31,33.5,8,1); F('#6a9a4a',32,32,2,2); F('#e8c04a',35,32,2,2); F('#4a7a3a',37,32.5,2,1.5);   // a wooden bowl of squash
+  F('#6f6a60',78,29,6,8); F('#8a857a',78,29,2,8); F('#5a554c',79.5,28,3,1);                                               // a stoneware crock
+  F('#c96a4a',72,33,3,4); F('#e0d4b4',72,33,3,1);                                                                         // a little clay bottle
+  // ---- the pantry nook: open shelves of pottery over a teal cupboard ----
+  F('#e3ddce',90,7,28,30); for(const y of [15,23,31]){ F('#f8f5ee',90,y,28,1.5); F('#c9c1ae',90,y+1.5,28,.5) }
+  for(const [x,y,w,h,c] of [[92,10,3,5,'#7a3a2a'],[96,11,4,4,'#d6ccb4'],[101,10,3,5,'#c98a3a'],[106,11,3,4,'#8a5a34'],[111,10,4,5,'#b05a3a'],
+                            [92,19,6,4,'#e8e2d4'],[99,19,5,4,'#3a4a6a'],[105,20,6,3,'#e8e2d4'],[112,19,4,4,'#8a6a4a'],
+                            [92,27,8,4,'#a8763f'],[101,27,5,4,'#c9a66a'],[107,27,4,4,'#e8e2d4'],[112,26.5,4,4.5,'#c8322b']]){ F(c,x,y,w,h); F('rgba(255,255,255,.3)',x,y,.5,h); F('rgba(0,0,0,.2)',x+w-.5,y,.5,h) }
+  F('#5d6466',88,37,30,3); F('#737b7d',88,37,30,.5);
+  F('#3e7f92',88,40,30,16); F('#2f6878',88,55,30,1); for(const x of [89.5,103.5]){ F('#4a90a3',x,41.5,13,12.5); F('#367587',x,41.5,13,.5); F('#d9d2c2',x+11,46,.5,2) }   // teal doors, a little latch
+  F('#2e2620',88,56,30,2);
+  // ---- the fridge (the recipe card is on it) and the double wall oven ----
+  F('#aeb5bf',120,6,14,50); F('#d2d7de',121,7,12,48); F('#e8ecf0',121,7,.5,48); F('#7d8694',133.5,6,.5,50); F('#9aa3b0',121,30,12,.5); F('#7d8694',122,12,.5,14); F('#7d8694',122,33,.5,14);
+  F('#fffdf6',124,14,7,8); for(let y=16;y<21;y+=1.5)F('#d0605a',125,y,5,.5); F('#c8322b',127,13,1.5,1.5);                // the recipe card
+  F('#f4d35e',129,24,2,2); F('#3d8ad6',124,37,2,2); F('#e54b7a',129,40,2,2);
+  F('#aeb5bf',134,6,15,50); F('#c3c9d2',135,8,13,46); F('#e8ecf0',135,8,.5,46);
+  for(const y of [12,32]){ F('#1d2026',136,y,11,14); F('#e2e6ec',136,y-1.5,11,.75); F('#2b2f38',137,y+1,9,12) }       // two oven doors, black glass (it glows when it's on: under())
+  F('#7d8694',134,55.5,15,.5);
+  // ---- dining room: a walnut hutch with glass doors, a pair of tall windows ----
+  F('#6b4426',164,14,26,42); F('#8a5a34',164,14,26,1); F('#4f301b',164,55,26,1); F('#7a5232',163,13,28,1.5);
+  F('#2b3a4a',166,17,10,16); F('#2b3a4a',178,17,10,16); F('#6b4426',170.75,17,.5,16); F('#6b4426',182.75,17,.5,16); F('#6b4426',166,24.75,22,.5);
+  for(const [x,y] of [[167,19],[173,19],[179,19],[185,19],[167,27],[179,27]])F('#e8e2d4',x,y,2.5,4); F('rgba(255,255,255,.25)',166.5,17.5,2,6);
+  F('#8a5a34',165,34,24,1.5); for(const x of [166,177.5]){ F('#7a4e2c',x,36,10.5,8); F('#6b4426',x+1,37,8.5,6); F('#c9a24a',x+4.5,39.5,1.5,.5) } for(const x of [166,177.5]){ F('#7a4e2c',x,45,10.5,9); F('#6b4426',x+1,46,8.5,7); F('#c9a24a',x+4.5,48.5,1.5,.5) }
+  const tallWin=(x,y,w,h)=>{ F('#ffffff',x,y,w,h); F('#cfe1f0',x+1,y+1,w-2,h-2); F('#eef4fa',x+1,y+h*.65,w-2,h*.35-1); for(let i=0;i<6;i++)F('#ffffff',x+1+r()*(w-2),y+1+r()*(h-2),.5,.5); F('#ffffff',x+w/2-.25,y+1,.5,h-2); F('#ffffff',x+1,y+h/2,w-2,.5); F('#f2ead8',x,y,w,4); F('#e0d6c0',x,y+4,w,.5); F('rgba(0,0,0,.12)',x,y+h,w,.5) };
+  tallWin(198,9,13,44); tallWin(216,9,13,44);
+  // ---- living room: the chimney breast in white, a black fireplace, a niche of split logs, a panel of Kuba-style cloth above ----
+  F('#f6f5f1',248,0,56,FL); F('#e9e6df',248,0,.5,FL); F('#dcd8cf',303.5,0,.5,FL); F('#ffffff',248.5,5,55,.5);
+  F('#1d1d20',258,34,36,22); F('#2b2b30',260,36,32,20); F('#121214',262,38,28,18);                                      // the firebox (the fire itself: under())
+  F('#3a2a1c',266,52,20,3); F('#5a3d26',268,51,16,2); F('#2b2b2b',264,55,24,1);                                          // logs on the grate
+  F('#1a1a1c',251,26,5,30); for(let yy=27;yy<55;yy+=3)for(let xx=251.5;xx<255;xx+=2.5){ F('#8a6a44',xx,yy,2,2.5); F('#c9a878',xx+.5,yy+.5,1,1.5) }   // the log niche
+  F('#2b2622',263,11,26,16); F('#c9b48a',264,12,24,14);
+  for(let yy=12;yy<26;yy+=2)for(let xx=264;xx<288;xx+=2){ const k=((xx/2|0)+(yy/2|0)*3)%5; if(k<2)F(k?'#3a2a1c':'#7a4a2a',xx,yy,2,2) }   // geometric pattern in browns
+  for(let x=263;x<289;x+=2)F(['#2f6b36','#3d8443'][(x/2|0)%2],x,10,2,1.5);                                             // a bit of garland over it
+  F('#bdb7aa',254,56,44,3); F('#d6d1c4',254,56,44,.5);                                                                   // the stone hearth
+  tallWin(307,10,10,42); F('#c9a24a',243,18,1,3); F('#fff3d0',242,16,3,2); F('#c9a24a',310,54,0,0);                    // a window, a brass sconce
+  // ---- rugs ----
+  { const x=30,y=63,w=56,h=9; F('#e8d7a8',x,y,w,h); F('#b8433a',x+1,y+1,w-2,.5); F('#b8433a',x+1,y+h-1.5,w-2,.5); for(let k=x+4;k<x+w-3;k+=6){ F('#b8433a',k,y+3,2,2); F('#d97a5a',k+.5,y+3.5,1,1); F('#5a7a4a',k+2.5,y+4,1.5,.5); F('#5a7a4a',k-1.5,y+4.5,1.5,.5) } }   // a floral runner at the sink
+  { const x=158,y=86,w=78,h=40, C=['#d9806a','#e8d7b8','#6a8ab0','#b8433a','#2f3a4a']; F(C[1],x,y,w,h); F(C[0],x+2,y+2,w-4,h-4); F(C[1],x+4,y+4,w-8,h-8);
+    for(let yy=y+6;yy<y+h-6;yy+=4)for(let xx=x+6;xx<x+w-6;xx+=4){ const k=((xx-x)/4+(yy-y)/4)%4|0; F(C[[0,2,3,4][k]],xx,yy,2,2) } for(let yy=y+1;yy<y+h;yy+=1.5){ F(C[1],x-1.5,yy,1.5,.5); F(C[1],x+w,yy,1.5,.5) } }   // a kilim under the table
+  { const x=244,y=66,w=66,h=56; F('#c9bfae',x,y,w,h); F('#b5aa96',x+2,y+2,w-4,h-4); for(let i=0;i<120;i++)F(r()<.5?'#c9bfae':'#a89c88',x+3+r()*(w-6),y+3+r()*(h-6),1.5,.5) }   // a wool rug in the living room
+  // ---- the front wall at the bottom, the door out ----
+  F('#3f2c1c',0,KIT.H-6,KIT.W,6); F('#6b4c32',0,KIT.H-6,KIT.W,1); F('#2e1c10',KIT.DOOR.x,KIT.H-6,KIT.DOOR.w,6); F('#b08f5a',KIT.DOOR.x+2,KIT.H-12,KIT.DOOR.w-4,6); for(let x=KIT.DOOR.x+3;x<KIT.DOOR.x+KIT.DOOR.w-3;x+=1.5)F('#9a7a48',x,KIT.H-11,.5,4);   // a coir mat
+  F('#5a3a22',8,KIT.H-14,26,6); F('#7a5232',8,KIT.H-14,26,1); for(const [x,c] of [[12,'#3b2a1e'],[18,'#5a4030'],[25,'#2b2b33']]){ F(c,x,KIT.H-19,4,5); F(c,x,KIT.H-15,5,1.5) }   // a bench by the door, boots under it
+});
+// the island: butcher block on a near-black base, the gas cooktop set into it, a copper kettle, a vase of thistles, the mixing bowl
+function drawIsland(){ const {x,y,w,h}=KIT.ISLAND, F=(c,a,b,ww,hh)=>{ctx.fillStyle=c;ctx.fillRect(a,b,ww,hh)};
+  F('rgba(0,0,0,.25)',x+1,y+h,w,1.5);
+  F('#232a33',x+1,y+9,w-2,h-9); F('#2d3540',x+1,y+9,w-2,.5); for(let k=x+3;k<x+w-3;k+=15){ F('#1b2129',k,y+11,13,7.5); F('#2d3540',k,y+11,13,.5) }   // the base: panelled, nearly black
+  F('#c98f55',x,y,w,9.5); for(let k=x;k<x+w;k+=3.5)F(((k-x)/3.5|0)%2?'#bf8449':'#d39a5f',k,y+.5,3.5,8); F('#e0ae74',x,y,w,.5); F('#9a6638',x,y+9,w,.75);   // butcher-block top, the edge in shade
+  const cx=x+22; F('#1b1b1f',cx,y+1.5,20,6); for(const k of [cx+1.5,cx+11]){ F('#2e2e34',k,y+2.5,7.5,4); F('#45454c',k+2,y+3.5,3.5,2); F('#6a6a72',k+3,y+4,1.5,1) }   // cooktop, grates
+  F('#b8733a',cx+13,y+1,4.5,3.5); F('#d99a5a',cx+13,y+1,2,1.5); F('#8a5522',cx+17,y+2,1.5,1); F('#8a5522',cx+14,y,2.5,.75);   // a copper kettle
+  F('#5a4a3e',x+5,y+1,5,6); F('#8a7a6a',x+5,y+2.5,5,1); F('#3a2e24',x+5,y+6,5,1); for(const [dx,dy] of [[6,-3],[8,-4],[5,-2],[9,-2],[7,-1]])F('#7a8aa8',x+dx,y+dy,1,1); F('#5a6a5a',x+7,y-2,.5,3);   // a stoneware vase of blue thistles
+  F('#f6f4ee',x+47,y+1,12,6); F('#3a5f9e',x+47,y+3,12,.75); F('#dedad0',x+48,y+6,10,1); F('#d8b46a',x+49,y,8,2); F('#c9975e',x+56,y-1,1,3);   // the mixing bowl of dough, a wooden spoon
+  if(have.board){ drawBoard(ctx,x+26,y+11,22,7,have.boardPattern||[0,1,2,1,0],1) }
 }
-function drawXmasTree(){
-  const F=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
-  F('#6b4a2f',203,108,4,6);
-  for(let i=0;i<5;i++){const w=6+i*5, x0=205-w/2|0, y0=78+i*7; F(i%2?'#2f6b36':'#3d8443',x0,y0,w,8); F('#4d9a50',x0+1,y0,w>>1,1); F('#25572c',x0,y0+7,w,1)}
-  for(let i=0;i<4;i++)F('#e9e3d0',200+i*2-i%2,82+i*7,8-i,1);                          // a little tinsel garland
-  F('#f4d35e',203,74,4,4); F('#f4d35e',204,73,2,6);
-  const tw=(time/400|0);
-  [[201,86,'#e54b4b'],[208,92,'#3d8ad6'],[198,98,'#f4d35e'],[211,102,'#e54b7a'],[204,104,'#ffffff'],[206,84,'#f4d35e']]
-    .forEach(([x,y,c],i)=>F((tw+i)%4?c:'#fff6c8',x,y,2,2));
-  F('#c8322b',190,110,10,8); F('#f4d35e',194,110,2,8); F('#3d6fb0',212,111,9,7); F('#efe2c4',216,111,1,7);
+// bentwood stools along the island, like the photo: black hoops
+function drawStool(sx){ const y=KIT.ISLAND.y+KIT.ISLAND.h+6, F=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)};
+  F('rgba(0,0,0,.2)',sx-3,y,7,1); F('#1d1d20',sx-2.5,y-7,6,2); F('#2b2b30',sx-2.5,y-7,6,.5); F('#1d1d20',sx-2.5,y-5,.75,5); F('#1d1d20',sx+2.75,y-5,.75,5); F('#1d1d20',sx-1.5,y-2.5,4,.5);
+  F('#1d1d20',sx-3,y-12,.75,5.5); F('#1d1d20',sx+3.25,y-12,.75,5.5); F('#1d1d20',sx-3,y-12.5,7,.75) }
+// the long dining table: weathered grey-brown boards, carved dark chairs round it
+function drawDiningChair(cx,cy,back){ const F=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)};
+  F('rgba(0,0,0,.2)',cx-3,cy,7,1); F('#3f2a1c',cx-3,cy-6,7,2.5); F('#5a3d28',cx-3,cy-6,7,.5); F('#3f2a1c',cx-3,cy-3.5,1,3.5); F('#3f2a1c',cx+3,cy-3.5,1,3.5);
+  if(back){ F('#3f2a1c',cx-3,cy-13,1,7); F('#3f2a1c',cx+3,cy-13,1,7); F('#4a3424',cx-3.5,cy-13.5,8,2.5); F('#6b4c34',cx-3.5,cy-13.5,8,.5); F('#4a3424',cx-1.5,cy-10,4,1) } }
+function drawDiningTable(){ const {x,y,w,h}=KIT.TABLE, F=(c,a,b,ww,hh)=>{ctx.fillStyle=c;ctx.fillRect(a,b,ww,hh)};
+  F('rgba(0,0,0,.22)',x+2,y+h+1,w-2,1.5);
+  F('#5a4a3c',x+3,y+h-4,2.5,6); F('#5a4a3c',x+w-5.5,y+h-4,2.5,6);
+  F('#8f8170',x,y,w,h-3); for(let k=y;k<y+h-3;k+=3.25)F(((k-y)/3.25|0)%2?'#857766':'#998b78',x,k,w,3); F('#aa9c88',x,y,w,.5); F('#6a5c4c',x,y+h-3,w,1.5);   // the top: long boards, weathered
+  for(let i=0;i<10;i++)F('rgba(60,45,30,.2)',x+((i*37)%w),y+1+((i*11)%(h-5)),3,.5);
+  if(!have.baked){ F('#fffdf6',x+24,y+4,10,5); F('#e8e2d6',x+24,y+8.5,10,.5); F('#c98a5a',x+26,y+5,2,2); F('#c98a5a',x+30,y+6,2,2) }   // a plate of (empty) promise
+  else for(const [cx,cy] of [[x+22,y+3],[x+27,y+3],[x+24,y+6],[x+30,y+6],[x+34,y+4],[x+26,y+8]]){ F('#c98a3a',cx,cy,3.5,2.5); F('#e0a85a',cx,cy,2,.75); F('#5a3220',cx+2,cy+1,.75,.75); if(have.sprinkles)F('#e54b7a',cx+1,cy+1.5,.75,.75) }   // a pile of the real thing
+  F('#e8e2d4',x+6,y+3,4,4); F('#f8f5ee',x+6.5,y+3.5,3,3); F('#e8e2d4',x+w-10,y+3,4,4); F('#f8f5ee',x+w-9.5,y+3.5,3,3);   // two place settings
+  F('#d9c9a8',x+42,y+2,5,7); F('#7a3a6a',x+43,y-1,1.5,3); F('#c95a8a',x+44.5,y-2,1.5,3); F('#4a7a3a',x+43.5,y+1,1,2);    // a vase of flowers
+  if(have.icecream){ F('#f7f2e6',x+12,y+2,4,5); F('#9a5a2a',x+12,y+4,4,1.5); F('#3f7a45',x+13.5,y+1,1,1.5) }          // the Maple Rosemary pint
 }
-
+// the living room: the back of a pale sofa (it faces the fire), a long wood console behind it, a coffee table in front of the fire
+function drawSofa(){ const {x,y,w,h}=KIT.SOFA, F=(c,a,b,ww,hh)=>{ctx.fillStyle=c;ctx.fillRect(a,b,ww,hh)};
+  F('rgba(0,0,0,.2)',x+1,y+h+6,w,1.5);
+  F('#c9c9c3',x,y,w,8); for(let k=x+1;k<x+w-1;k+=13)F('#d8d8d2',k,y+1,12,6); F('#e4e4de',x,y,w,.5);                   // seat cushions, seen from above
+  F('#bdbdb6',x-3,y-1,4,h-1); F('#bdbdb6',x+w-1,y-1,4,h-1); F('#d0d0ca',x-3,y-1,4,.5); F('#d0d0ca',x+w-1,y-1,4,.5);     // the arms
+  F('#d2d2cc',x,y+8,w,h-8); F('#b8b8b2',x,y+h-1,w,1); F('#e0e0da',x,y+8,w,.5);                                          // its back, toward you
+  F('#efe8d8',x+w-14,y+8.5,10,3); F('#e0d6c0',x+w-14,y+11,10,.5);                                                       // a knit throw over the back
+  F('#a07a52',x+6,y+h+1,w-12,5); F('#b88e62',x+6,y+h+1,w-12,.75); F('#7a5a3a',x+6,y+h+5.5,w-12,.5); for(let k=x+8;k<x+w-8;k+=10.5)F('#8a6a44',k,y+h+2,.5,3.5);   // the console
+  F('#f3f1ec',x+12,y+h-1,4,2.5); F('#2b2b2f',x+20,y+h-.5,6,1.5); F('#c84a3a',x+20,y+h-1.5,6,1);                         // a white vase, books
+}
+function drawCoffeeTable(){ const F=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)}, x=262, y=74;
+  F('rgba(0,0,0,.2)',x+1,y+8,28,1); F('#6b4c34',x,y,28,7); F('#8a6a48',x,y,28,.75); F('#4f3624',x,y+6.5,28,.75); F('#2b2b2f',x+4,y+2,8,3); F('#f3f1ec',x+18,y+1.5,3,3); F('#c9a24a',x+23,y+2.5,2,2) }
+// a fiddle-leaf fig in a basket
+function drawFig(){ const F=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)}, x=243, y=84;
+  F('rgba(0,0,0,.2)',x-4,y,9,1); F('#b8955a',x-3.5,y-5,7,5); for(let k=x-3;k<x+3.5;k+=1.5)F('#9a7a48',k,y-5,.5,5); F('#6b4a2f',x-.25,y-12,.5,7);
+  for(const [dx,dy,c] of [[-5,-14,'#3d7a3a'],[1,-16,'#4f8f45'],[-3,-19,'#4f8f45'],[2,-21,'#3d7a3a'],[-4,-23,'#5fa050'],[0,-25,'#4f8f45'],[3,-13,'#5fa050'],[-6,-18,'#3d7a3a']]){ F(c,x+dx,y+dy,4,3); F('rgba(255,255,255,.18)',x+dx,y+dy,2,1); F('rgba(0,0,0,.2)',x+dx+1,y+dy+2.5,3,.5) } }
+// the Christmas tree in the corner of the living room
+function drawHouseTree(){ const {x,y}=KIT.TREE, F=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)};
+  F('rgba(0,0,0,.22)',x-9,y,18,1.5);
+  const t=hdConifer(18,34,{cols:['#0f2a1a','#173a24','#1f4a2c','#2f6038','#4a7d4a'],tiers:6}); ctx.drawImage(t,x-9,y-34,18,34);
+  for(let i=0;i<5;i++)F('#e9e3d0',x-6+i*1.5,y-26+i*5,10-i*2+i*1.5,.5);
+  const tw=(time/350|0);
+  [[-3,-24,'#e54b4b'],[3,-21,'#3d8ad6'],[-5,-16,'#f4d35e'],[4,-13,'#e54b7a'],[-1,-10,'#ffffff'],[-6,-8,'#3d8ad6'],[5,-7,'#f4d35e'],[0,-18,'#e54b4b'],[2,-28,'#f4d35e']].forEach(([dx,dy,c],i)=>{ F((tw+i)%4?c:'#fff6c8',x+dx,y+dy,1.5,1.5) });
+  F('#f4d35e',x-1,y-36,2.5,2.5); F('#fff3a8',x-.5,y-35.5,1,1);
+  F('#c8322b',x-11,y-4,7,5); F('#f4d35e',x-8,y-4,1,5); F('#3d6fb0',x+3,y-3,7,4.5); F('#efe2c4',x+6,y-3,1,4.5); F('#4fbf73',x-3,y-2,5,3); F('#ffffff',x-1,y-2,1,3) }
+// things hanging from the ceiling: drawn over everyone (the steel-and-glass hood over the island, white pendants, the dining chandelier)
+function drawKitchenCeiling(){ const F=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)};
+  const hx=KIT.ISLAND.x+18, hy=KIT.ISLAND.y-13;
+  F('#1d1d20',hx+3,0,.75,hy); F('#1d1d20',hx+24,0,.75,hy);
+  F('rgba(200,215,225,.55)',hx+2,hy,24,6); F('#1d1d20',hx+1,hy,26,.75); for(const k of [hx+1,hx+9,hx+18,hx+26.25])F('#1d1d20',k,hy,.75,6);   // glass panels in a black iron frame
+  F('#aeb5bf',hx,hy+6,28,4); F('#e2e6ec',hx,hy+6,28,.75); F('#7d8694',hx,hy+9.5,28,.5); F('#1d1d20',hx-.5,hy+5.5,1,5); F('#1d1d20',hx+27.5,hy+5.5,1,5);   // the steel hood
+  for(const px of [30,96]){ F('#2b2b2f',px,0,.5,11); F('#f6f6f2',px-3,11,6.5,3); F('#ffffff',px-3,11,6.5,.75); F('#d8d8d2',px-3,13.5,6.5,.5); F('#fff3c8',px-1.5,14,3.5,.75) }   // white enamel pendants
+  const cx=197, cy=70; F('#1d1d20',cx,0,.5,cy-4); F('#1d1d20',cx-12,cy,24,.75);
+  for(const k of [-12,-6,6,12]){ F('#1d1d20',cx+k-.25,cy-3,.5,3); F('#f6f6f2',cx+k-1.5,cy-5.5,3,2.5); F('#fff3c8',cx+k-1,cy-3.5,2,.5) } F('#1d1d20',cx-6,cy-4,12,.5);   // the iron chandelier
+}
 SCENES.kitchen={ place:KITCHEN.place, music:()=>kit.dance?'jingle':'kitchen',
-  w:224, h:168, bounds:R(6,52,212,116), bg:kitBg, triggers:KIT_TRIGGERS,
+  w:KIT.W, h:KIT.H, bounds:R(4,62,312,99), bg:kitBg, triggers:KIT_TRIGGERS,
   dynTrigger(){ const c=crowdNear(); if(!c)return null; const f=crowdFace(c.name); return {label:'Talk to '+f.speaker, btn:'Talk', act:()=>showDialog({place:KITCHEN.place,speaker:f.speaker,face:f.face,pages:[KITCHEN.crowd[c.name]],actions:[CLOSE]})} },
-  ambient(dt){ bakeTick(dt); tasteTick(dt); partyTick(dt);
-    for(const p of kit.confetti){p.y+=p.v*dt; p.x+=Math.sin((time+p.y*30)/400)*.2; if(p.y>170){ if(kit.party&&kit.confetti.length<140){p.y=-4;p.x=Math.random()*224} else p.dead=true }}
+  ambient(dt){ bakeTick(dt); tasteTick(dt); partyTick(dt); danceExtras(dt);
+    for(const p of kit.confetti){p.y+=p.v*dt; p.x+=Math.sin((time+p.y*30)/400)*.2; if(p.y>KIT.H+4){ if(kit.party&&kit.confetti.length<140){p.y=-4; p.x=kitCam()[0]+Math.random()*VW} else p.dead=true }}
     kit.confetti=kit.confetti.filter(p=>!p.dead);
     if(kit.crownT>0){ paused=true; prompt.hidden=true; kit.crownT-=dt; if(kit.crownT<=0){ have.crown=true; save(); sfx('crown'); startCookieDance() } }
     if(kit.dance&&kit.danceLeft>0){ paused=true; prompt.hidden=true; kit.danceLeft-=dt; if(kit.danceLeft<=0){ kit.dance=false; stopMusic(); finalNote() } } },   // the dance plays out (nobody can wander off), THEN the credits
   drawPlayer(x,y){ const m=danceMove(-1); if(kit.dance&&m.dir)P.dir=m.dir; const X=x+m.dx, Y=y+m.dy; drawPlayer(X,Y);
     if(kit.crownT>0){const t=Math.min(1,(1-kit.crownT/1600)*1.4); drawCrown(X,Y-25-(1-t)*60)} else if(have.crown)drawCrown(X,Y-25);
     if(m.cookie)drawCookie(X+7,Y-20) },
-  solids:[R(78,104,68,14), R(194,104,24,10), R(6,52,16,6)],
-  entries:{start:{x:112,y:152,dir:'up'}, fromDoor:{x:112,y:154,dir:'up'}},
+  solids:[R(KIT.ISLAND.x,KIT.ISLAND.y+6,KIT.ISLAND.w,KIT.ISLAND.h-6), R(4,58,114,6), R(118,58,32,4), R(KIT.PIER.x,58,KIT.PIER.w,18),   // the island, the counters, the fridge and oven, the wall between the rooms
+    R(KIT.TABLE.x,KIT.TABLE.y+4,KIT.TABLE.w,KIT.TABLE.h-2), R(164,58,26,4), R(250,58,52,6),                                             // the dining table, the hutch, the hearth
+    R(KIT.SOFA.x-3,KIT.SOFA.y+2,KIT.SOFA.w+6,KIT.SOFA.h+5), R(262,76,28,6), R(239,80,8,5), R(KIT.TREE.x-8,KIT.TREE.y-6,16,6), R(8,KIT.H-16,26,6)],   // the sofa and console, the coffee table, the fig, the tree, the bench
+  entries:{start:{x:198,y:146,dir:'up'}, fromDoor:{x:198,y:146,dir:'up'}},
   leave(){ stopMusic(); $('caption').hidden=true },
-  enter(){ kit.party=!!have.baked; kit.dance=false; kit.danceLeft=0; if(have.baked)kit.alex={x:100,y:140} },   // (the dance only happens once, right before the credits)
-  ents(list){list.push({y:118,draw:drawTable},{y:114,draw:drawXmasTree});
-    if(allIn()||have.baked)CROWD.forEach((c,i)=>{ if(c.needs&&!have[c.needs])return; const pos=(c.name==='Alex'&&kit.alex)?kit.alex:(kit.tasters&&kit.tasters[c.name])||c;
+  enter(){ kit.party=!!have.baked; kit.dance=false; kit.danceLeft=0; if(have.baked)kit.alex={x:KIT.PARTY_AT.x-8,y:KIT.PARTY_AT.y+1} },   // (the dance only happens once, right before the credits)
+  ents(list){
+    list.push({y:KIT.ISLAND.y+KIT.ISLAND.h,draw:drawIsland});
+    for(const sx of [44,56,68])list.push({y:KIT.ISLAND.y+KIT.ISLAND.h+6,draw:()=>drawStool(sx)});
+    for(const cx of [176,190,204,218])list.push({y:KIT.TABLE.y+1,draw:()=>drawDiningChair(cx,KIT.TABLE.y+1,true)},{y:KIT.TABLE.y+KIT.TABLE.h+5,draw:()=>drawDiningChair(cx,KIT.TABLE.y+KIT.TABLE.h+5,true)});
+    list.push({y:KIT.TABLE.y+KIT.TABLE.h,draw:drawDiningTable},{y:KIT.SOFA.y+KIT.SOFA.h+6,draw:drawSofa},{y:82,draw:drawCoffeeTable},{y:84,draw:drawFig},{y:KIT.TREE.y,draw:drawHouseTree});
+    list.push({y:76,draw:()=>{ const F=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)}, x=KIT.PIER.x;   // the stub of wall between kitchen and dining room
+      F('#ebe6da',x,58,KIT.PIER.w,18); F('#f8f5ee',x,58,KIT.PIER.w,1.5); F('#d6cfbf',x+KIT.PIER.w-1,59.5,1,16.5); F('#e4e0d6',x,74,KIT.PIER.w,2) }});
+    if(allIn()||have.baked)CROWD.forEach((c,i)=>{ if(c.needs&&!have[c.needs])return; const pos=crowdPos(c,i);
       if(kit.taste&&kit.tasters&&kit.tasters[c.name]&&kit.taste.phase!=='walk'){const chew=kit.taste.phase==='nervous'&&Math.floor(time/160)%2; list.push({y:pos.y,draw:()=>{c.draw(pos.x,pos.y,'down'); if(c.name==='Ethan')drawEthan(pos.x,pos.y,'down',chew); else drawMaureen(pos.x,pos.y,'down',chew); drawCookie(pos.x+6,pos.y-12)}}); return}
       list.push({y:pos.y,draw:()=>{const m=danceMove(i); c.draw(pos.x+m.dx,pos.y+m.dy,m.dir); if(m.cookie)drawCookie(pos.x+m.dx+7,pos.y+m.dy-21)}}) })},
-  under(){ // oven glow
-    const f=.55+.15*Math.sin(time/300)+.08*Math.sin(time/77);
-    ctx.fillStyle=`rgba(255,140,40,${f})`; ctx.fillRect(127,38,20,12);
-    ctx.fillStyle=`rgba(255,200,90,${f*.6})`; ctx.fillRect(129,41,16,6);
-    // the fire in the fireplace: a few flickering tongues, embers, a warm glow on the hearth and the floor in front
-    const t=time/110; for(let k=0;k<6;k++){const h=4+Math.round(3*Math.abs(Math.sin(t*.7+k*1.9))+2*Math.sin(t*1.3+k)), x=199+k*2;
-      ctx.fillStyle='#e8642a'; ctx.fillRect(x,54-h,2,h); ctx.fillStyle='#f4a03a'; ctx.fillRect(x,54-h+2,2,Math.max(0,h-2)); if(h>5){ctx.fillStyle='#ffe08a'; ctx.fillRect(x,52,1,2)}}
-    ctx.fillStyle=Math.floor(time/200)%2?'#ff8a3a':'#c8322b'; ctx.fillRect(201,56,1,1); ctx.fillRect(207,55,1,1);
-    // (its warm light on the floor is a soft glow now: hd-scenes.js)
+  under(){ const F=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+    // the wall oven: on, a warm glow behind the black glass
+    const f=.45+.15*Math.sin(time/300)+.06*Math.sin(time/77); F(`rgba(255,140,40,${f})`,137,13,9,12); F(`rgba(255,200,90,${f*.6})`,138,16,7,6); F('#3a3226',138,21,7,1.5);
+    // the fire: flickering tongues in the black firebox, embers
+    const t=time/110; for(let k=0;k<12;k++){const h=5+3*Math.abs(Math.sin(t*.7+k*1.9))+2*Math.sin(t*1.3+k), x=265+k*1.75;
+      F('#e8642a',x,52-h,1.75,h); F('#f4a03a',x,52-h+2,1.75,Math.max(0,h-2)); if(h>6)F('#ffe08a',x+.5,49,.75,2)}
+    F(Math.floor(time/200)%2?'#ff8a3a':'#c8322b',268,53.5,1,.75); F('#ff8a3a',279,53,1,.75);
   },
-  over(){ctx.fillStyle='rgba(255,190,110,.06)'; ctx.fillRect(0,0,224,168);   // warm light
-    for(const p of kit.confetti){ctx.fillStyle=p.c; ctx.fillRect(p.x|0,p.y|0,2,2)}
+  over(){ drawKitchenCeiling();
+    for(const p of kit.confetti){ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,1.5,1.5)}
     if(allIn()&&!have.baked&&!bake.open&&!kit.taste&&!paused)drawExitMark(BAKE_MARK);   // a bouncing BAKE arrow over the mixing bowl once everything's in
-    drawHug(); drawTasteNerves(); kitCaption(); if(kit.dance)drawDanceBanner() },
+    drawHug(); drawTasteNerves(); drawDanceExtras(); kitCaption(); if(kit.dance)drawDanceBanner() },
 };

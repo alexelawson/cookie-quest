@@ -71,10 +71,15 @@ SCENES.scooter.glows=SCENES.fargo.glows;
 // ---------- the kitchen: the fire, the oven, the window, the string of lights ----------
 SCENES.kitchen.glows=list=>{
   const f=Math.sin(time/80)*.04+Math.sin(time/37)*.03;
-  list.push({x:205,y:48,r:34,a:.30+f,c:'255,150,70'}); list.push({x:205,y:50,r:12,a:.45+f,c:'255,200,110'});   // the fire
-  list.push({x:137,y:44,r:18,a:.26,c:'255,160,80'});                                                            // the oven light
-  list.push({x:42,y:22,r:30,a:.18,c:'190,215,255'});                                                            // daylight off the snow outside
-  for(let x=4;x<224;x+=8)list.push({x:x+1,y:8+((x/8|0)%2),r:4,a:.35,c:['255,90,90','255,220,110','110,170,255','110,230,140'][(x/8|0)%4]});
+  list.push({x:276,y:48,r:40,a:.30+f,c:'255,150,70'}); list.push({x:276,y:50,r:14,a:.45+f,c:'255,200,110'});   // the fire
+  list.push({x:141,y:19,r:16,a:.24,c:'255,160,80'});                                                            // the oven light
+  for(const [x,y,r] of [[53,22,30],[205,30,30],[222,30,30],[312,30,22]])list.push({x,y,r,a:.16,c:'190,215,255'});   // daylight off the snow outside
+  for(const x of [30,96])list.push({x,y:15,r:14,a:.22,c:'255,235,190'});                                      // the pendants
+  for(const k of [-12,-6,6,12])list.push({x:197+k,y:66,r:9,a:.22,c:'255,225,170'});                           // the chandelier
+  for(let x=4;x<KIT.W;x+=8)list.push({x:x+1,y:6.5,r:4,a:.35,c:['255,90,90','255,220,110','110,170,255','110,230,140'][(x/8|0)%4]});
+  if(kit.dance){ const t=(time-kit.danceAt)/PARTY.BEAT, A=KIT.PARTY_AT;   // dance lights sweeping the floor, and the room pulsing on the beat
+    list.push({x:A.x+Math.sin(t*.8)*70,y:A.y+Math.cos(t*.6)*12,r:34,a:.30,c:'255,90,170'}); list.push({x:A.x-Math.sin(t*.7)*70,y:A.y-8+Math.sin(t*.9)*10,r:34,a:.30,c:'90,170,255'});
+    list.push({x:A.x,y:A.y+10,r:60,a:.18*(1-(t%1)),c:'255,230,160'}) }
 };
 // ---------- the disc golf woods: no lamps, just sun through the leaves (light.js) ----------
 // ---------- Lil Q's: the cooler doors glow, the ATM screen ----------

@@ -44,10 +44,10 @@ hdBg(bg,g=>{ const {F,P}=hdTools(g); let s=11; const r=()=>((s=(s*16807)%2147483
 // lamps, windows and lights on the main map
 SCENES.world.glows=list=>{
   const flick=k=>.3+.05*Math.sin(time/90+k);
-  for(const x of [176,208])list.push({x,y:114,r:14,a:.22,c:'255,200,120'});   // farmhouse windows
-  for(const x of [184,200])list.push({x,y:114,r:6,a:flick(x),c:'255,215,140'});   // porch lanterns
-  list.push({x:192,y:88,r:6,a:.2,c:'255,210,140'});                             // attic window
-  for(let x=166,i=0;x<219;x+=4,i++)list.push({x:x+.5,y:129.5,r:3,a:.35,c:['255,90,90','255,220,110','110,230,140','110,180,255'][i%4]});   // porch Christmas lights
+  for(const x of [172,180,208,214])list.push({x,y:121,r:12,a:.22,c:'255,200,120'});   // the sunroom windows
+  list.push({x:192,y:124,r:8,a:flick(1),c:'255,215,140'});   // light from the front door
+  for(const x of [187,205])list.push({x,y:95,r:6,a:.2,c:'255,210,140'});   // upstairs windows
+  for(let x=164,i=0;x<221;x+=4,i++)list.push({x:x+.5,y:113.5,r:3,a:.35,c:['255,90,90','255,220,110','110,230,140','110,180,255'][i%4]});   // porch Christmas lights
   list.push({x:34,y:47,r:8,a:flick(3),c:'255,220,150'});                         // the barn light
   for(const x of [345,364])list.push({x,y:114,r:9,a:.28,c:'255,200,120'});      // the warming cabin's windows
   list.push({x:149,y:258,r:10,a:.35+.15*Math.sin(time/500),c:'255,240,190'});    // the lighthouse lantern
@@ -56,3 +56,52 @@ SCENES.world.glows=list=>{
   if(!drive.on)list.push({x:ROAD.PARK.x,y:ROAD.PARK.y+18,r:12,a:.25,c:'255,240,170'});   // the CR-V's headlights
   list.push({x:SIGN.x+21,y:SIGN.y+34,r:26,a:.16,c:'120,255,230'});               // the FARGO sign's glow
 };
+
+// ---------- your kitchen, from outside: a white Vermont farmhouse like the real ones up the valley ----------
+// A two-storey gable-front house in white clapboard under a dark standing-seam roof, a brick chimney, a one-storey wraparound
+// sunroom/porch with its own hipped metal roof, a red board-and-batten barn with a cupola attached on the left,
+// fall-coloured shrubs along the foundation and a gravel drive up to the steps.
+hdBg(bg,g=>{ const {F}=hdTools(g); let s=29; const r=()=>((s=(s*16807)%2147483647)/2147483647);
+  // clear the old house away: meadow (Jack C's cabin site is just behind, so the house keeps below y 70)
+  { const X0=163*2, Y0=72*2, W=58*2, H=72*2, im=g.getImageData(X0,Y0,W,H), d=new Uint32Array(im.data.buffer);
+    const hash=(x,y)=>{ let n=(x*374761393+y*668265263)|0; n=(n^(n>>>13))*1274126177|0; return ((n^(n>>>16))>>>0)/4294967296 };
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const X=X0+x, Y=Y0+y, f=1+(hash(X,Y>>1)-.5)*.16+(hash(X,Y)-.5)*.06; d[y*W+x]=(255<<24)|(Math.min(255,0x4d*f)<<16)|(Math.min(255,0xae*f)<<8)|Math.min(255,0x6f*f) }   // (the same fine grass as hd.js)
+    g.putImageData(im,X0,Y0) }
+  const tri=(x0,y0,x1,y1,x2,y2,c)=>{ g.fillStyle=c; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.lineTo(x2,y2); g.closePath(); g.fill() };
+  const poly=(pts,c)=>{ g.fillStyle=c; g.beginPath(); g.moveTo(...pts[0]); for(const p of pts.slice(1))g.lineTo(...p); g.closePath(); g.fill() };
+  const clap=(x,y,w,h)=>{ F('#f7f5ee',x,y,w,h); for(let yy=y+1.5;yy<y+h;yy+=1.5)F('#dedad0',x,yy,w,.5); F('#ffffff',x,y,.5,h) };
+  const win=(x,y,w,h,lit)=>{ F('#ffffff',x-.5,y-.5,w+1,h+1); F(lit?'#ffe3a0':'#3a4658',x,y,w,h); if(!lit){F('#5f7086',x,y,w*.45,h*.4)} F('#ffffff',x+w/2-.25,y,.5,h); F('#ffffff',x,y+h/2-.25,w,.5); F('rgba(0,0,0,.25)',x-.5,y+h+.5,w+1,.5) };
+  const roofSeams=(x0,x1,y0,y1)=>{ for(let x=x0;x<x1;x+=1.5)F('rgba(255,255,255,.07)',x,y0,.5,y1-y0) };
+  // --- the attached barn on the left (big house, little house, back house, barn): red board-and-batten, a cupola ---
+  F('rgba(0,0,0,.18)',163,104,20,2);
+  poly([[162,90],[166,78],[182,78],[182,90]],'#3b3f47'); poly([[164,89],[167.5,79.5],[182,79.5],[182,89]],'#474c56'); roofSeams(166,182,80,89);
+  F('#a8322a',164,90,18,14); for(let x=164.5;x<182;x+=1.5)F('#8f2820',x,90,.5,14); F('#c0453a',164,90,.5,14);
+  for(let k=0;k<3;k++)win(166+k*5.5,92.5,3,4,false);
+  F('#a8322a',171,73,5,5); F('#f7f5ee',171.5,74,4,2.5); F('#3a4658',172,74.5,1,1.5); F('#3a4658',174,74.5,1,1.5); poly([[170.5,73],[173.5,70.5],[176.5,73]],'#3b3f47'); F('#c9a24a',173.25,68.5,.5,2);   // cupola and weathervane
+  // --- the main house: the roof going back, the chimney, then the white gable end ---
+  poly([[178,88],[186,72],[206,72],[214,88]],'#3b3f47'); poly([[180,87],[187,73.5],[205,73.5],[212,87]],'#474c56'); roofSeams(182,211,74,87);
+  F('#a85a3e',185,66,4.5,8); for(let y=67;y<74;y+=1.5){F('#8a4430',185,y,4.5,.5); F('#8a4430',185+((y-67)/1.5%2?1.5:3),y-1,.5,1.5)} F('#5a3a2a',184.5,65.5,5.5,1); F('#2b2b2b',186,65.5,2.5,.5);   // brick chimney
+  tri(180,88,196,74,212,88,'#2b2e36'); tri(181.5,88,196,75.5,210.5,88,'#f7f5ee');
+  for(let yy=77;yy<88;yy+=1.5){ const hw=(yy-75.5)*(14.5/12.5); F('#dedad0',196-hw,yy,hw*2,.5) }
+  F('#f7f5ee',181.5,88,29,16); for(let yy=89.5;yy<104;yy+=1.5)F('#dedad0',181.5,yy,29,.5); F('#ffffff',181.5,88,.5,16); F('#dedad0',210,88,.5,16);
+  F('#f7f5ee',194,79.5,4,3.5); for(let k=0;k<3;k++)F('#c9c4b8',194.5,80+k*1.1,3,.5);                                // the attic louver
+  win(185,92,4.5,6,true); win(202.5,92,4.5,6,true);                                                                   // six-over-six upstairs
+  // --- the wraparound sunroom / porch with its hipped metal roof ---
+  poly([[162,112],[166,102],[218,102],[222,112]],'#3b3f47'); poly([[164,111],[167,103.5],[217,103.5],[220,111]],'#474c56'); roofSeams(166,219,104,111);
+  F('#2b2e36',162,112,60,1.5);                                                                                     // fascia
+  clap(164,113.5,56,20.5);
+  for(let k=0;k<4;k++)win(166+k*4.5,116,3.5,9,true);                                                               // the sunroom: tall windows all along
+  for(let k=0;k<3;k++)win(204+k*4.5,116,3.5,9,true);
+  F('#ffffff',184,113.5,.5,20.5); F('#ffffff',200,113.5,.5,20.5);
+  F('#2b2e36',186.5,114.5,11,19.5); F('#8a5a34',187.5,115.5,9,18); F('#a8733f',187.5,115.5,4.25,18); F('#7a4a28',192,115.5,.5,18); F('#c9a24a',195.5,124.5,.5,1);   // the front door, double, natural wood
+  for(let a=0;a<16;a++){ const t=a/16*Math.PI*2; F(a%3?'#2f6b36':'#3d8443',192+Math.cos(t)*2.5-.5,119+Math.sin(t)*2.5-.5,1,1) } F('#c8322b',191.5,121,1,1);   // a wreath
+  F('#5a3a22',170,105,44,5.5); F('#f2e6c8',170.5,105.5,43,4.5); pixText(g,'THE KITCHEN',172,105.5,'#8a2a22');      // the sign on the porch roof
+  for(let x=163,i=0;x<221;x+=2,i++)F(['#ff6b6b','#ffd95e','#6fe08a','#7fbfff'][i%4],x,113.5,.5,.5);              // Christmas lights along the eave
+  // steps, foundation, shrubs in fall colour, the gravel drive
+  F('#9a958a',164,134,56,1.5); F('#bdb7aa',186,134,12,2); F('#a8a296',186,136,12,2); F('#bdb7aa',186,136,12,.5);
+  const bush=(x,y,R,cols)=>{ for(let yy=-R;yy<=R;yy+=.5)for(let xx=-R*1.3;xx<=R*1.3;xx+=.5){ const d=(xx/(R*1.3))**2+(yy/R)**2; if(d>1)continue; if(d>.75&&r()<.4)continue; const L=-xx/R*.3-yy/R*.45+(r()-.5)*.4; F(L>.3?cols[2]:L>-.1?cols[1]:cols[0],x+xx,y+yy,.5,.5) } };
+  const FALL=[['#8a3a1a','#c8642a','#e8a04a'],['#7a2420','#b8433a','#e0604a'],['#8a6a1a','#c9a23a','#ecd060'],['#2f5a2c','#4f8a45','#7ab85a']];
+  for(const [x,y,k] of [[166,136,0],[171,137,1],[176,136,3],[181,137,2],[203,137,2],[208,136,0],[213,137,1],[218,136,3],[161,128,1],[223,128,0],[160,118,2]])bush(x,y,2.6,FALL[k]);
+  for(let y=138;y<150;y+=.5)for(let x=184;x<200;x+=.5){ if(y<140&&(x<186||x>198))continue; F(r()<.5?'#a9a49a':r()<.5?'#8f8a80':'#c2bdb2',x,y,.5,.5) }   // gravel
+  for(let i=0;i<14;i++)F(['#e8a04a','#ecd060','#c8642a'][i%3],184+r()*16,140+r()*10,.5,.5);                       // a few fallen leaves on it
+});

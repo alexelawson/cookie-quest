@@ -12,7 +12,7 @@ Everything you need to finish The Great Cookie Quest. **Spoilers from here down.
 
 - Talk to Keelan and say you're ready. Run into a hen to pick it up, then carry it to the gate at the bottom of the pen. One hen at a time.
 - You win when all 20 are in. You lose if 9 are loose at once.
-- **Make it easy:** find the cupcake first (see secrets) and give it to Keelan. He starts catching hens too, and it becomes very hard to lose.
+- **Make it easy:** find the cherry pie first (see secrets) and give it to Keelan. He starts catching hens too, and it becomes very hard to lose.
 
 ### The Birkie (flour) · top right
 
@@ -74,7 +74,7 @@ Find all seven for the Cookie Legend crown and the secret note.
 
 | Secret | Where |
 |---|---|
-| **Cupcake** | Behind the left side of the barn. Follow the faint track that leaves the barn path and loops around the back. Its frosting pokes up over the roof. |
+| **Cherry pie** | Behind the left side of the barn. Follow the faint track that leaves the barn path and loops around the back. Its lattice crust and a cherry poke up over the roof. |
 | **Sprinkles** | Talk to Brian, out in his boat on the pond at the top of the farm. |
 | **Lucky clover** | Logan, in the clover patch left of the farm path. Name the album 8 times in a row (answers below). |
 | **Cutting board** | Jack C, in the meadow just above the kitchen. Free his maple plank from three lumber yards (see below). Maureen and Ethan mention the board at the taste test. |

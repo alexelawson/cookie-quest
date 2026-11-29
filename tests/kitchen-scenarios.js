@@ -15,13 +15,13 @@ const R=[];const ok=(n,c,x='')=>R.push((c?'PASS ':'FAIL ')+n+(x?'  ('+x+')':''))
 const ALL={farm:1,mill:1,city:1,fargo:1,golf:1};
 // A. not everything yet: no crowd, recipe card says what's missing
 await fresh({farm:1});
-let r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); const crowd=!!crowdNear(); P.x=64;P.y=60; update(16.7); action(); return {crowd,msg:$('dtext').textContent}});
+let r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); const crowd=!!crowdNear(); P.x=KIT.BAKE_AT.x;P.y=KIT.BAKE_AT.y; update(16.7); action(); return {crowd,msg:$('dtext').textContent}});
 ok('A missing ingredients: the card lists them, nobody is over yet',r.msg.includes('Flour')&&!r.crowd,r.msg);
 // B. everything: the whole crew is in the kitchen
 await fresh(ALL);
-r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); P.x=30;P.y=94; update(16.7); const lbl=prompt.textContent; action(); const sp=$('dspeaker').textContent; T.through(); return {lbl,sp,n:CROWD.length}});
+r=await p.evaluate(()=>{goTo('kitchen','fromDoor'); T.run(40); const K=CROWD.find(c=>c.name==='Keelan'); P.x=K.x;P.y=K.y+8; update(16.7); const lbl=prompt.textContent; action(); const sp=$('dspeaker').textContent; T.through(); return {lbl,sp,n:CROWD.length}});
 ok('B everyone came over (and you can talk to them)',r.lbl==='Talk to Keelan'&&r.sp==='Keelan'&&r.n>=10,r.lbl);
-r=await p.evaluate(()=>{P.x=64;P.y=60; update(16.7); action(); const pages=[]; while(T.btns().includes('Next')){pages.push($('dtext').textContent);T.click('Next')} T.click("Let's bake");
+r=await p.evaluate(()=>{P.x=KIT.BAKE_AT.x;P.y=KIT.BAKE_AT.y; update(16.7); action(); const pages=[]; while(T.btns().includes('Next')){pages.push($('dtext').textContent);T.click('Next')} T.click("Let's bake");
   return {pages,open:!$('bake').hidden,step:$('bakeStep').textContent}});
 ok('B Let\'s bake opens the recipe card: nothing placed yet',r.open&&r.step.startsWith('0 of'),r.step);
 // the BAKE arrow over the counter shows once everything's in, and goes away while baking
@@ -53,8 +53,8 @@ ok('E the caption while they chew is a pop-up up top, fully on screen, no EXIT a
 ok('E everyone holds their breath while they chew... then they love them',r.nervous==='nervous'&&!r.hugEarly&&r.after.some(l=>l.startsWith('Maureen:'))&&r.after.some(l=>l.startsWith('Ethan:'))&&r.party&&r.hugging,r.after.join(' / ').slice(0,120));
 r=await p.evaluate(()=>{const party=kit.party, closed=$('bake').hidden; const A=CROWD.find(c=>c.name==='Alex'); const start={x:A.x,y:A.y}; T.tick(PARTY.WALK+400); const near=Math.hypot(kit.alex.x-P.x,kit.alex.y-P.y), hugging=kit.hugging, noDlg=dlg.hidden; T.tick(PARTY.HUG+200);
   const lines=T.through(); T.tick(1700); const dance=kit.dance, still=paused&&exitsHere().length===0, endingEarly=!$('ending').hidden; T.tick(PARTY.BEAT*8*PARTY.LOOPS-500); const stillDancing=kit.dance&&$('ending').hidden; T.tick(700);
-  return {party,closed,start,near,hugging,noDlg,lines,dance,still,endingEarly,stillDancing,crown:!!have.crown,baked:!!have.baked,ending:!$('ending').hidden,credits:!$('credits').hidden,after:kit.dance}});
-ok('E Alex walks over and hugs Joe first',r.hugging&&r.noDlg&&r.near<10&&Math.hypot(r.start.x-112,r.start.y-134)>30,'gap '+r.near.toFixed(1));
+  return {pa:KIT.PARTY_AT,party,closed,start,near,hugging,noDlg,lines,dance,still,endingEarly,stillDancing,crown:!!have.crown,baked:!!have.baked,ending:!$('ending').hidden,credits:!$('credits').hidden,after:kit.dance}});
+ok('E Alex walks over and hugs Joe first',r.hugging&&r.noDlg&&r.near<10&&Math.hypot(r.start.x-r.pa.x,r.start.y-r.pa.y)>30,'gap '+r.near.toFixed(1));
 ok('E party: everyone has a line, and they bounce',r.party&&r.closed&&['Alex','Keelan','Lil Q','Lars','John','Margie','Jack'].every(n=>r.lines.some(l=>l.startsWith(n+':'))),r.lines.length+' lines');
 ok('E Joe gets a crown, everyone does THE COOKIE DANCE (Joe can\'t wander off, no EXIT), all the way through, THEN the credits roll',r.dance&&r.still&&!r.endingEarly&&r.stillDancing&&r.crown&&r.baked&&r.ending&&r.credits&&!r.after,JSON.stringify({dance:r.dance,still:r.still,endingEarly:r.endingEarly,stillDancing:r.stillDancing,ending:r.ending}));
 r=await p.evaluate(()=>{const names=[...document.querySelectorAll('.crow b')].map(b=>b.textContent); $('endSkip').click(); const stats=$('ecard').textContent; $('endNext').click(); const album=$('ecard').querySelector('small').textContent, cv=!!$('ecard').querySelector('.polaroid canvas');
@@ -115,7 +115,7 @@ ok('L each place plays its own song (the map, the hen chase, the ending too; eve
 ok('L the Cookie Dance switches to Jingle Bells; Settings > Music turns it off and on',r.dance==='jingle'&&r.box&&r.off===null&&r.on==='kitchen');
 // M. exits: walk into them and you leave, no button; arriving next to one doesn't bounce you straight back out
 await fresh(ALL);
-r=await p.evaluate(()=>{const out={}; goTo('kitchen','fromDoor'); T.run(40); out.stay=scene===SCENES.kitchen; P.x=112;P.y=162; T.run(40); out.kitchen=scene===SCENES.world;
+r=await p.evaluate(()=>{const out={}; goTo('kitchen','fromDoor'); T.run(40); out.stay=scene===SCENES.kitchen; P.x=KIT.EXIT_AT.x;P.y=KIT.EXIT_AT.y; T.run(40); out.kitchen=scene===SCENES.world;
   goTo('fargo','fromHighway'); T.run(40); try{closeDialog()}catch(e){} paused=false; P.x=3;P.y=180; T.run(40); out.fargo=scene===SCENES.world;
   have.heistBriefed=true; have.heistHowTo=true; goTo('city','fromStreet'); T.run(90); try{closeDialog()}catch(e){} paused=false; T.run(2); P.x=20;P.y=172; T.run(40); out.city=scene===SCENES.vancouver; P.x=144;P.y=5; T.run(40); out.bridge=scene===SCENES.world; P.x=78;P.y=240; update(16.7); action(); T.run(40); out.over=scene===SCENES.vancouver; return out});
 ok('M exits: kitchen door and Fargo highway take you out; the rooftop ladder puts you on the street in Vancouver; the bridge goes both ways',r.stay&&r.kitchen&&r.fargo&&r.city&&r.bridge&&r.over,JSON.stringify(r));

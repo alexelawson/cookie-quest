@@ -37,25 +37,25 @@ if(r.fail){console.log('scenario 1 stopped:',r.msg);process.exit(1)}
 ok('1 ends as soon as all 20 are in',r.e==='paused'&&r.pen===20,r.msg); ok('1 Keelan stays put without cupcake',!r.helped&&!r.kmoved); ok('1 reward pop-up shows',r.reward);
 await p.click('#rewardArt',{force:true}); await p.waitForTimeout(900);
 r=await p.evaluate(()=>{const ks=()=>{const l=[];for(let i=0;i<15&&!dlg.hidden&&!l.join().includes('Settings');i++){l.push($('dspeaker').textContent+': '+$('dtext').textContent);const b=T.btns();T.click(b.includes('Next')?'Next':b[0])}if(!$('itemCard').hidden){l.push('CARD: '+$('itemName').textContent+' | '+$('itemLine').textContent+' '+$('itemTip').textContent); $('itemBtn').click()} return {l,gear:Object.keys(have.gear||{}).join()}};const k=ks(); return {k,farm:!!have.farm,paused,basket:$('basket').textContent}}); ok('1 Keelan hands over Grp the rooster (G for short)',r.k.l.join().includes('Grp')&&r.k.l.join().includes('Green Red Poultry')&&r.k.gear.includes('hen'),r.k.l[0]); ok('1 tap adds to basket and unpauses',r.farm&&!r.paused,r.basket);
-r=await p.evaluate(()=>{T.talk(); return T.btns()}); ok('1 after winning, Keelan says thanks (offers cupcake only if you found it on the way)',r.join()==='Close'||r.join()==='Give Keelan the cupcake,Bye',r.join());
+r=await p.evaluate(()=>{T.talk(); return T.btns()}); ok('1 after winning, Keelan says thanks (offers cupcake only if you found it on the way)',r.join()==='Close'||r.join()==='Give Keelan the cherry pie,Bye',r.join());
 
 // 2. cupcake before starting: Keelan helps
-await fresh(); r=await p.evaluate(()=>{have.cupcake=true;renderBasket();T.talk();T.click('Give Keelan the cupcake');T.pages();T.click('OK');
+await fresh(); r=await p.evaluate(()=>{have.cupcake=true;renderBasket();T.talk();T.click('Give Keelan the cherry pie');T.pages();T.click('OK');
   const menu=T.btns(); T.click("I'm ready!");T.pages();T.click('Go!'); T.kHelped=false; T.issues=[]; const e=T.runToEnd();
   return {menu,e,helped:T.kHelped,pen:farm.penned.length,basket:$('basket').textContent,issues:T.issues.slice(0,3)}});
-ok('2 cupcake gone from menu after giving',!r.menu.includes('Give Keelan the cupcake'),r.menu.join(' / ')); ok('2 Keelan helps',r.helped); ok('2 win',r.e==='paused'&&r.pen===20); ok('2 cupcake leaves basket',!r.basket.includes('Cupcake'),r.basket);
+ok('2 cupcake gone from menu after giving',!r.menu.includes('Give Keelan the cherry pie'),r.menu.join(' / ')); ok('2 Keelan helps',r.helped); ok('2 win',r.e==='paused'&&r.pen===20); ok('2 cupcake leaves basket',!r.basket.includes('Cherry pie'),r.basket);
 
 // 3. cupcake given midway
 await fresh(); r=await p.evaluate(()=>{have.cupcake=true;renderBasket(); T.start(); T.kHelped=false; T.step(500); const helpedBefore=T.kHelped;
   if(!farm.active)return {skip:true};
-  T.talk(); const menu=T.btns(); T.click('Give Keelan the cupcake'); T.pages(); T.click('OK'); const menu2=T.btns(); T.click('Back to it');
+  T.talk(); const menu=T.btns(); T.click('Give Keelan the cherry pie'); T.pages(); T.click('OK'); const menu2=T.btns(); T.click('Back to it');
   const e=T.runToEnd(); return {helpedBefore,menu,menu2,e,helped:T.kHelped,pen:farm.penned.length}});
-ok('3 mid-chase menu has progress + cupcake + back',r.menu&&r.menu.includes('How am I doing?')&&r.menu.includes('Give Keelan the cupcake')&&r.menu.includes('Back to it'),r.menu&&r.menu.join(' / '));
+ok('3 mid-chase menu has progress + cupcake + back',r.menu&&r.menu.includes('How am I doing?')&&r.menu.includes('Give Keelan the cherry pie')&&r.menu.includes('Back to it'),r.menu&&r.menu.join(' / '));
 ok('3 Keelan idle before cupcake, helps after',!r.helpedBefore&&r.helped); ok('3 win',r.e==='paused'&&r.pen===20);
 
 // 4. pick up the cupcake behind the barn during the chase, then give it
 await fresh(); r=await p.evaluate(()=>{T.start(); T.step(200); for(const k in dirs)dirs[k]=false; P.x=14;P.y=22; dirs.right=true; let i=0; for(;i<60&&dlg.hidden;i++)update(16.7); dirs.right=false;
-  const got=!!have.cupcake, txt=$('dtext').textContent; closeDialog(); T.talk(); const menu=T.btns(); T.click('Give Keelan the cupcake'); T.pages(); T.click('OK'); T.click('Back to it');
+  const got=!!have.cupcake, txt=$('dtext').textContent; closeDialog(); T.talk(); const menu=T.btns(); T.click('Give Keelan the cherry pie'); T.pages(); T.click('OK'); T.click('Back to it');
   const e=T.runToEnd(); return {got,txt,menu,e,helped:T.kHelped,active:farm.active}});
 ok('4 cupcake can be found mid-chase',r.got,r.txt); ok('4 then given and Keelan helps',r.helped&&r.e==='paused');
 
@@ -70,9 +70,9 @@ r=await p.evaluate(()=>{for(let i=0;i<200;i++)update(16.7); T.start(); return {a
 // 6. won without giving cupcake, still holding it: can give it afterwards
 await fresh(); r=await p.evaluate(()=>{T.start(); T.runToEnd(); T.pages(); T.click('Thanks, Keelan!'); collectReward(); return 1});
 await p.waitForTimeout(900);
-r=await p.evaluate(()=>{have.cupcake=true; renderBasket(); T.talk(); const m=T.btns(); T.click('Give Keelan the cupcake'); const t=$('dtext').textContent; T.pages(); T.click('Close');
+r=await p.evaluate(()=>{have.cupcake=true; renderBasket(); T.talk(); const m=T.btns(); T.click('Give Keelan the cherry pie'); const t=$('dtext').textContent; T.pages(); T.click('Close');
   return {m,t,basket:$('basket').textContent}});
-ok('6 can give cupcake after winning',r.m.includes('Give Keelan the cupcake'),r.t); ok('6 cupcake leaves basket',!r.basket.includes('Cupcake'),r.basket);
+ok('6 can give cupcake after winning',r.m.includes('Give Keelan the cherry pie'),r.t); ok('6 cupcake leaves basket',!r.basket.includes('Cherry pie'),r.basket);
 
 // 7. reload while the reward is showing: reward comes back
 await fresh(); await p.evaluate(()=>{T.start(); T.runToEnd(); T.pages(); T.click('Thanks, Keelan!')});
