@@ -20,7 +20,7 @@ const solids=[
   R(108,16,52,30),                                           // Brian's pond (he's out in his boat)
   R(0,170,70,118),R(86,170,78,118),R(70,250,16,38),
   R(164,262,20,8),R(200,262,22,8),R(174,236,5,4),R(206,236,5,4),R(212,192,4,4),   // the brook either side of the covered bridge; the two tapped maples; the Wylee Woods road sign            // Burrard Inlet, either side of the Lions Gate Bridge (and the far end of the bridge)
-  R(356,178,22,30),R(225,200,68,4),R(290,200,4,86),R(320,212,64,4),R(268,190,3,8),R(330,201,15,7),   // the grain elevator, the wheat field's fence, the sunflowers, the FARGO sign's post
+  R(356,178,22,30),R(225,200,68,4),R(290,200,4,86),R(320,212,64,4),R(262,194,12,4),R(330,201,15,7),   // the grain elevator, the wheat field's fence, the sunflowers, the FARGO sign's post
   ...[...trees,...pines,...woods].map(([x,y])=>R(x-3,y-3,6,4)),
 ];
 const triggers=[

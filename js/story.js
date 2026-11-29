@@ -605,7 +605,7 @@ const KITCHEN = {place:'Home', speaker:'Your kitchen',
 // The labels on the buttons, and what Joe reads when he looks at things. Change any of these.
 // the road to Fargo on the main map: the CR-V in the pull-off, Alex already in the passenger seat
 const FARGO_ROAD = {
-  sign:'FARGO', plaque:'TOO FAR TO WALK',            // the big green road sign (capitals only)
+  sign:'FARGO',                                        // the tall teal sign at the turn (up to 5 of F, A, R, G, O)
   bubble:'ROAD TRIP?',                                 // Alex, from the car window, when Joe comes near (capitals only)
   talk:'Talk to Alex',
   ask:"Fargo?! It's WAY too far to walk. Get in, you drive. I'll do the music.",
