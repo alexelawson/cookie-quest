@@ -182,30 +182,52 @@ const pineSprite=document.createElement('canvas'); pineSprite.width=12; pineSpri
 
 // ---------- the CR-V ----------
 const carSprites={}, carSpritesEmpty={};
+// The CR-V, from above, drawn at 2x: a rounded compact SUV in his steel blue-gray. Slim LED headlights and a black grille up front,
+// the hood's two creases, a raked windshield, black roof rails, a shark-fin antenna, the glass moonroof (you can see who's inside),
+// mirrors, the tall L-shaped tail lights and the little roof spoiler at the back. Facing right; the other three ways are turned copies.
 function buildCar(into,withPeople){
-  const base=document.createElement('canvas'); base.width=24; base.height=14;
-  const g=base.getContext('2d'), F=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}, C=CAR_COLOR;
-  F('#1d1d22',4,0,5,2); F('#1d1d22',15,0,5,2); F('#1d1d22',4,12,5,2); F('#1d1d22',15,12,5,2);   // tires
-  F(C.body,1,2,22,10); F(C.body,0,3,24,8);                                    // boxy body, facing right
-  F(C.light,16,3,6,8);                                                        // hood
-  F('#2b3a4f',13,3,3,8); F('#2b3a4f',2,3,2,8); F('#2b3a4f',5,2,7,1); F('#2b3a4f',5,11,7,1);  // windshield, rear glass, side windows
-  F(C.dark,4,3,9,8); F('#c9d1d8',5,4,7,1); F('#c9d1d8',5,9,7,1);            // roof + roof rails
-  F('#fff3c4',23,3,1,2); F('#fff3c4',23,9,1,2); F('#d33b2f',0,3,1,2); F('#d33b2f',0,9,1,2);   // lights
-  if(withPeople){   // seen through the glass roof: you driving (top), Alex riding shotgun (bottom)
-    F('#4a5a70',7,3,7,8);
-    if(withPeople!=='alex'){ F('#b08355',10,3,3,3); F('#8d6440',10,3,1,3); F('#f0c6a0',13,4,1,1) }   // ('alex': just Alex, waiting in the passenger seat)
-    F('#3b2416',10,8,3,3); F('#3b2416',8,8,2,3); F('#4e3020',8,9,1,1); F('#f2c9a5',13,9,1,1);
-  }
+  const C=CAR_COLOR;
+  const W2=48, H2=28, base=document.createElement('canvas'); base.width=W2; base.height=H2; base._s=HD;
+  const g=base.getContext('2d'), P=(c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};   // (screen pixels: 48 x 28 = 24 x 14 game pixels)
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), shade=(h,f)=>'#'+hex(h).map(v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0')).join('');
+  // tyres, just showing past the body
+  for(const x of [8,32])for(const y of [1,25]){ P('#141418',x,y,8,2); P('#2e2e34',x+1,y===1?1:26,6,1) }
+  // the body: rounded corners (tighter at the back, softer at the nose), lit from the top, shoulders in shade
+  const inBody=(x,y)=>{ if(x<1||x>46||y<2||y>25)return false; const r=x<24?3:5, cx=x<24?1+r:46-r, cy=y<14?2+r:25-r;
+    if((x<24?x<cx:x>cx)&&(y<14?y<cy:y>cy))return (x-cx)**2+(y-cy)**2<=r*r+1; return true };
+  for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){ if(!inBody(x,y))continue; const t=(y-2)/23;
+    P(t<.1?shade(C.body,1.18):t>.9?shade(C.body,.72):t<.22||t>.78?shade(C.body,.92):C.body,x,y) }
+  // the hood: a touch lighter, two creases running to the nose
+  for(let x=31;x<44;x++){ P(shade(C.body,1.08),x,6,1,16); P(shade(C.body,1.25),x,8+Math.round((x-31)*.15)); P(shade(C.body,.85),x,19-Math.round((x-31)*.15)) }
+  // the nose: a black grille with a chrome bar, slim LED headlights, the lower bumper
+  P('#1b1d22',45,9,2,10); P('#3a3d45',45,10,1,8); P('#c9ced4',45,13,2,2); P('#111216',46,4,1,20);
+  P('#eaf6ff',43,4,3,2); P('#9ad0ff',42,5,2,1); P('#eaf6ff',43,22,3,2); P('#9ad0ff',42,22,2,1);
+  // the windshield, raked: dark glass, a streak of sky
+  for(let x=26;x<31;x++){ const inset=Math.round((x-26)*.5); P('#1d2633',x,5+inset,1,18-inset*2) } P('#5f7590',28,8,1,5); P('#8aa2bf',29,9,1,2);
+  // the side glass along each side, with black pillars
+  P('#1d2633',9,4,17,2); P('#1d2633',9,22,17,2); P('#0e1014',17,4,1,2); P('#0e1014',17,22,1,2); P('#3a4a60',10,4,6,1); P('#3a4a60',19,4,6,1);
+  // the roof, black rails along it, the glass moonroof, a shark-fin antenna
+  P(shade(C.body,.94),9,6,17,16); P('#2a2d33',10,6,15,1); P('#2a2d33',10,21,15,1); P('#8a9099',10,6,15,.5);
+  P('#1d2633',14,9,9,10); P('#2b3a4f',15,10,7,8); P('#5f7590',15,10,4,1);
+  if(withPeople){ if(withPeople!=='alex'){ P('#b08355',17,10,4,3); P('#8d6440',17,10,1,3); P('#f0c6a0',21,11,1,2) }   // you driving (top), Alex riding shotgun (bottom)
+    P('#3b2416',17,15,4,3); P('#2a170f',15,15,2,3); P('#f2c9a5',21,15,1,2) }
+  P('#111317',10,13,2,2); P('#2a2d33',9,13,1,2);
+  // the back: rear glass, a little spoiler, tall L-shaped tail lights
+  P('#1d2633',5,6,4,16); P('#2b3a4f',6,7,2,14); P('#0e1014',4,6,1,16);
+  P('#c8322b',1,4,2,5); P('#c8322b',3,3,3,1); P('#c8322b',1,19,2,5); P('#c8322b',3,24,3,1); P('#ff6a5a',1,5,1,2); P('#ff6a5a',1,20,1,2);
+  // the mirrors
+  P(C.body,27,0,3,2); P('#111317',27,1,3,1); P(C.body,27,26,3,2); P('#111317',27,26,3,1);
   const carSprites=into; carSprites.right=base;
-  const mk=(w,h,fn)=>{const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); fn(x); return c};
-  carSprites.left=mk(24,14,x=>{x.translate(24,0);x.scale(-1,1);x.drawImage(base,0,0)});
-  carSprites.down=mk(14,24,x=>{x.translate(14,0);x.rotate(Math.PI/2);x.drawImage(base,0,0)});
-  carSprites.up=mk(14,24,x=>{x.translate(0,24);x.rotate(-Math.PI/2);x.drawImage(base,0,0)});
+  const mk=(w,h,fn)=>{const c=document.createElement('canvas'); c.width=w*HD; c.height=h*HD; c._s=HD; const x=c.getContext('2d'); x.imageSmoothingEnabled=false; fn(x); return c};
+  const W=W2, H=H2;
+  carSprites.left=mk(24,14,x=>{x.translate(W,0);x.scale(-1,1);x.drawImage(base,0,0,W,H)});
+  carSprites.down=mk(14,24,x=>{x.translate(H,0);x.rotate(Math.PI/2);x.drawImage(base,0,0,W,H)});
+  carSprites.up=mk(14,24,x=>{x.translate(0,W);x.rotate(-Math.PI/2);x.drawImage(base,0,0,W,H)});
 }
 const carSpritesAlex={}; buildCar(carSprites,true); buildCar(carSpritesEmpty,false); buildCar(carSpritesAlex,'alex');
 function drawCar(x,y,dir=P.dir,parked=false){
-  const set=parked==='alex'?carSpritesAlex:parked?carSpritesEmpty:carSprites, s=set[dir]||set.right, ox=Math.round(x-s.width/2), oy=Math.round(y-s.height/2);
-  ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(ox+1,oy+s.height-2,s.width-2,3);
+  const set=parked==='alex'?carSpritesAlex:parked?carSpritesEmpty:carSprites, s=set[dir]||set.right, sw=s.width/(s._s||1), sh=s.height/(s._s||1), ox=Math.round(x-sw/2), oy=Math.round(y-sh/2);
+  ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(ox+1,oy+sh-2,sw-2,3);
   ctx.drawImage(s,ox,oy);
 }
 

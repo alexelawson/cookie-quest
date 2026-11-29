@@ -4,7 +4,7 @@ const WW=384, WH=288, VW=224, VH=168;
 const cv=document.getElementById('game'); let ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;   // (let: draw() points it at the sprite layer for a moment to outline sprites)
 const R=(x,y,w,h)=>({x,y,w,h});
 const REG={farm:R(0,0,164,144), mill:R(220,0,164,144), city:R(0,170,164,118), fargo:R(220,170,164,118)};
-const trees=[[172,30],[172,64],[214,228],[270,154]];
+const trees=[[172,30],[172,64],[214,228],[232,206]];
 // snowy pines around the Birkie trailhead, dark pines in Wylee Woods (the disc golf entrance)
 const pines=[[228,14],[244,30],[262,12],[284,26],[232,52],[268,48],[290,62],[352,10],[372,24],[358,44],[378,62],[346,30],[236,74]];
 const woods=[[166,246],[165,270],[166,286],[220,244],[221,270],[219,286],[178,254],[207,254],[176,280],[209,280]];   // the road just disappears into the trees
@@ -20,7 +20,7 @@ const solids=[
   R(108,16,52,30),                                           // Brian's pond (he's out in his boat)
   R(0,170,70,118),R(86,170,78,118),R(70,250,16,38),
   R(164,262,20,8),R(200,262,22,8),R(174,236,5,4),R(206,236,5,4),R(212,192,4,4),   // the brook either side of the covered bridge; the two tapped maples; the Wylee Woods road sign            // Burrard Inlet, either side of the Lions Gate Bridge (and the far end of the bridge)
-  R(356,178,22,30),R(225,200,68,4),R(290,200,4,86),R(320,212,64,4),R(262,194,12,4),R(330,201,15,7),   // the grain elevator, the wheat field's fence, the sunflowers, the FARGO sign's post
+  R(356,178,22,30),R(225,220,68,4),R(290,220,4,66),R(320,212,64,4),R(262,216,12,4),R(330,201,15,7),   // the grain elevator, the wheat field's fence, the sunflowers, the FARGO sign's post
   ...[...trees,...pines,...woods].map(([x,y])=>R(x-3,y-3,6,4)),
 ];
 const triggers=[
@@ -139,7 +139,7 @@ const bg=document.createElement('canvas'); bg.width=WW; bg.height=WH;
   F('#cdb978',220,166,164,122); soft(R(220,166,164,122),'#cdb978','lt');
   for(let y=170;y<288;y+=3)for(let x=220;x<384;x+=2)if(rnd()<.18)F(rnd()<.5?'#bda866':'#dcc98a',x,y,1,2);             // stubble
   // the golden wheat field (left), behind a barbed-wire fence
-  {const x=224,y=206,w=66,h=80; F('#d9b44a',x,y,w,h); for(let yy=y;yy<y+h;yy+=3){F('#c9a03a',x,yy,w,1); for(let xx=x+((yy/3)%2?1:0);xx<x+w;xx+=3)F('#ecd07a',xx,yy+1,1,1)}
+  {const x=224,y=226,w=66,h=60; F('#d9b44a',x,y,w,h); for(let yy=y;yy<y+h;yy+=3){F('#c9a03a',x,yy,w,1); for(let xx=x+((yy/3)%2?1:0);xx<x+w;xx+=3)F('#ecd07a',xx,yy+1,1,1)}
    for(let xx=x;xx<x+w;xx+=8){F('#6b4a2f',xx,y-3,2,5)} F('#8a8478',x,y-2,w,1);
    for(let yy=y;yy<y+h;yy+=8){F('#6b4a2f',x+w,yy,2,5)} F('#8a8478',x+w+1,y,1,h)}
   // sunflowers (right), rows of them, faces turned to you

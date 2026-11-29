@@ -269,9 +269,10 @@ function drawHero(c,g=ctx,look=heroLook()){
     return }
   if(c.dir==='up'&&L.cape){F(L.cape[0],0+sway,6,12,12); F(L.cape[1],5,7,2,10)}
   { // Joe's head: the same as in his jersey (squarer, shaded hair, eye whites); a mask goes over the eyes
-    const set=c.dir==='left'?JOE_ROWS.right:(JOE_ROWS[c.dir]||JOE_ROWS.down), head=set.slice(0,8).map((r,i)=>i===7?r.replace(/[^.]/g,'.'):r);
-    let rows=head; if(blinkNow()&&c.dir!=='up')rows=rows.map((r,i)=>i===5?r.replace(/[WE]/g,'s'):r);
-    blit(g,x,y-1,rows,JOE_PAL,c.dir==='left');
+    if((g.canvas._hd||g._box)&&typeof JOE_HD_HEAD!=='undefined')g.drawImage(joeHdHead(c.dir||'down',blinkNow()),x,y-1);   // at 2x: his hand-drawn head, smile and all (hd-people.js)
+    else { const set=c.dir==='left'?JOE_ROWS.right:(JOE_ROWS[c.dir]||JOE_ROWS.down);
+      let rows=set.slice(0,8); if(blinkNow()&&c.dir!=='up')rows=rows.map((r,i)=>i===5?r.replace(/[WE]/g,'s'):r);
+      blit(g,x,y-1,rows,JOE_PAL,c.dir==='left') }
     const m=L.mask;
     if(m&&c.dir!=='up'){ if(c.dir==='down'){F(m,2,3,8,2); F('#ffffff',3,4,1,1); F(eye,4,4,1,1); F(eye,7,4,1,1); F('#ffffff',8,4,1,1)}
       else if(c.dir==='left'){F(m,1,3,6,2); F(eye,3,4,1,1)} else {F(m,5,3,6,2); F(eye,8,4,1,1)} }

@@ -12,7 +12,7 @@ const ROAD_GET_IN={label:FARGO_ROAD.talk, btn:'Talk', act:()=>{ const T=FARGO_RO
 const ROAD_GET_OUT={label:FARGO_ROAD.getOut, btn:'Park', act:parkCar};
 // the FARGO sign at the turn: a tall teal marquee sign on a steel lattice tower, like the one on the old Fargo theatre downtown.
 // Cream letters stacked top to bottom, an art-deco cap, and chaser bulbs that run around the edge.
-const SIGN={x:246,y:126,W:34,H:72};   // where it stands (top-left of the sprite)
+const SIGN={x:246,y:150,W:34,H:72};   // where it stands (top-left of the sprite)
 const BIG={F:['######','######','##....','#####.','#####.','##....','##....','##....'],
   A:['.####.','######','##..##','##..##','######','######','##..##','##..##'],
   R:['#####.','######','##..##','#####.','####..','##.##.','##..##','##..##'],

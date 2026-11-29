@@ -45,12 +45,14 @@ Answers, secrets and shortcuts are in **[`cheats/`](cheats/README.md)**. Spoiler
 | `js/city.js`, `lasergrid.js`, `confectioner.js`, `anagrams.js`, `larsgames.js` | The heist |
 | `js/fargo.js`, `fargoroad.js`, `scooter.js`, `lilqshop.js` | Fargo, the drive there, the scooter race, the snack shop |
 | `js/golf.js` | Disc golf |
-| `js/kitchen.js` | Baking and the party |
+| `js/kitchen.js` | The house (kitchen, dining room, living room), baking, the party and the Cookie Dance |
 | `js/people.js`, `jackc.js` | Jackie, Ethan, Maureen, Logan, Jack C |
 | `js/ending.js` | Credits, stats, the photo album, the note |
 | `js/extras.js` | Exits, hidden gear, Grp the rooster |
 | `js/portraits.js`, `outline.js`, `title.js` | Faces, outlines, the title screen |
 | `js/game.js`, `state.js`, `input.js`, `ui.js`, `sound.js` | The engine: movement, saving, controls, pop-ups, music |
+| `js/hd.js`, `hdents.js`, `light.js` | Drawing at 2x: smoothing the old art, shadows, light and glows |
+| `js/hd-art.js`, `hd-people.js`, `hd-world.js`, `hd-scenes.js` | The hand-drawn 2x art: trees, Joe's and Alex's faces, the map, each place |
 
 Everything is drawn in code on a 224×168 canvas. There are no image or sound files.
 
