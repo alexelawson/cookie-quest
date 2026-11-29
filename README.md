@@ -8,13 +8,15 @@
 
 </div>
 
-Joe has five stops to make before he can bake: eggs and butter from the farm, flour from the Birkie, chocolate from the rooftops of Vancouver, sugar from Fargo, and milk from Wylee Woods. Then everyone comes over to the kitchen.
+Joe has five stops to make before he can bake: eggs and butter from the farm, flour from the Birkie, chocolate from the rooftops of Vancouver, sugar from Fargo, and milk from Wylee Woods. 
 
 ## Play
 
-Open `index.html` in a browser. That's it: no install, no build, no internet needed.
+Download the githib repository to your desktop. 
 
-Arrow keys (or the on-screen pad) to walk, **Space** or **A** to do things. **⛶ Full screen** under the game fills the whole display. It works on a phone too.
+Open `index.html` in a browser. 
+
+Arrow keys (or the on-screen pad if using a mobile device) to walk, **Space** or **A** (if on a mobile device) to do things. **⛶ Full screen** under the game fills the whole display. It works on a phone too.
 
 ## The stops
 
@@ -23,16 +25,6 @@ Arrow keys (or the on-screen pad) to walk, **Space** or **A** to do things. **�
 | <img src="docs/images/map.png" width="400" alt="The main map"><br>**Home.** The kitchen, and the road to everywhere | <img src="docs/images/vancouver.png" width="400" alt="Downtown Vancouver"><br>**Vancouver.** Over the bridge, through the park, find the pho |
 | <img src="docs/images/birkie.png" width="400" alt="The Birkie start line"><br>**The Birkie.** Cable to Main Street, ahead of the Vikings | <img src="docs/images/heist.png" width="400" alt="Rooftops at night under searchlights"><br>**The heist.** Three rooftops, one very large chocolate |
 | <img src="docs/images/golf.png" width="400" alt="A disc golf hole"><br>**Wylee Woods.** Six holes through the woods against Jack and Margie | <img src="docs/images/kitchen.png" width="400" alt="The farmhouse kitchen"><br>**The kitchen.** Measure, crack, stir, bake |
-
-## Changing the words
-
-Every line anyone says is in **`js/story.js`**, grouped by place. Edit the text between the quotes, save, refresh.
-
-## Before giving it to Joe
-
-- [ ] Write the note at the end: `KITCHEN.note` in `js/story.js`
-- [ ] Write the secret note (for finding every secret): `ENDING.secretNote` in `js/story.js`
-- [ ] Open the game and press **Start over** twice (under the game), so it begins fresh
 
 ## Stuck?
 
