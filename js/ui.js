@@ -5,7 +5,8 @@ const dlg=$('dialog'), prompt=$('prompt');
 // Bonus things (the cherry pie, Brian's sprinkles, Lars's ice cream) show up after a divider once you find them.
 function itemIcon(key,got){
   const c=document.createElement('canvas'); c.width=40; c.height=30; const g=c.getContext('2d');
-  ART[key](g); if(!got){g.globalCompositeOperation='source-in'; g.fillStyle='#3a4058'; g.fillRect(0,0,40,30)}
+  ART[key](g); if(!got){g.globalCompositeOperation='source-in'; g.fillStyle='#3a4058'; g.fillRect(0,0,40,30); c._hdArt=null}
+  hdInPlace(c);   // (2x, like every picture)
   return c;
 }
 function basketSlot(key,label,got,cls=''){
@@ -112,13 +113,8 @@ $('startBtn').onclick=start;
 const ART={
   // Deb's bowl of plain pasta (for Jackie, in Fargo): steaming
   fargoPasta(g){ drawPastaBowl(g,2,6,4); g.fillStyle='rgba(255,255,255,.75)'; for(const [x,y] of [[12,0],[20,2],[28,0]])g.fillRect(x,y,2,4) },
-  cupcake(g){ const F=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-    // the hidden cherry pie: a slice on a white plate, lattice top, deep red filling with whole cherries, whipped cream, a cherry
-    F('#f4f1ea',4,24,32,4); F('#d8d3c8',6,27,28,1); F('#ffffff',4,24,32,1);
-    for(let y=0;y<14;y++){ const t=y/14, x0=6+Math.round(t*8), x1=34-Math.round(t*8); F(y<2?'#e0aa58':y<4?'#c98a3a':y<11?'#b8202a':'#d9a050',x0,y+10,x1-x0,1) }
-    for(let x=6;x<34;x+=3){F('#f6d48e',x,10,2,1); F('#a8702a',x+2,10,1,2)} for(let x=8;x<32;x+=4)F('#f0c47a',x,11,2,1);
-    for(const [x,y] of [[11,15],[17,17],[22,15],[15,19],[25,18],[19,14]]){F('#6a0c14',x,y,3,3); F('#ff7a80',x,y,1,1)}
-    F('#fbf7ee',16,5,8,5); F('#fbf7ee',18,3,4,2); F('#e8e2d4',16,9,8,1); F('#c8322b',18,0,4,4); F('#ff8a9a',18,0,1,1); F('#3f7a45',21,-1,1,2) },
+  cupcake(g){   // the hidden cherry pie: a slice on a plate (hd.js pieSlice; the pop-ups get a sharper 2x copy)
+    g.drawImage(pieSlice(40,27),0,2); const big=document.createElement('canvas'); big.width=80; big.height=60; big.getContext('2d').drawImage(pieSlice(80,54),0,4); g.canvas._hdArt=big },
   icecream(g){ const F=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
     // a pint of Maple Rosemary: cream-colored tub, maple-brown label, a rosemary sprig, a little frost
     F('#d9d3c4',7,4,18,4); F('#efe9dc',8,3,16,2); F('#f7f2e6',8,8,16,20); F('#e0d8c6',22,8,2,20); F('#e0d8c6',8,27,16,1);

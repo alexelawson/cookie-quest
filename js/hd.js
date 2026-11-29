@@ -79,7 +79,9 @@ const liveCanvas=c=>(c._live=true,c);
 
 // a picture in a pop-up (a portrait, a reward, a found item) that was just drawn at 1x: smooth it up to 2x in place.
 // (Its size on the page is set by CSS, so it shows the same size, just sharper.)
-function hdInPlace(c){ if(!c||!c.width)return; const t=document.createElement('canvas'); t.width=c.width; t.height=c.height; t.getContext('2d').drawImage(c,0,0);
+function hdInPlace(c){ if(!c||!c.width)return;
+  if(c._hdArt){ const a=c._hdArt; c._hdArt=null; c.width=a.width; c.height=a.height; c.getContext('2d').drawImage(a,0,0); return }   // (a picture that has its own 2x version)
+  const t=document.createElement('canvas'); t.width=c.width; t.height=c.height; t.getContext('2d').drawImage(c,0,0);
   const u=upscale2x(t); c.width=t.width*2; c.height=t.height*2; const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(u,0,0,c.width,c.height) }
 
 // ---------- people at 2x ----------
@@ -107,3 +109,38 @@ function hdChar(rows,pal,flip){
   }
   g.putImageData(img,0,0); return up;
 }
+
+// ---------- the slice of cherry pie (the hidden treat behind the barn, and its picture in the basket) ----------
+// Seen from the side, like a slice on a plate: the point toward the left, a woven lattice top going back to a fluted edge of crust,
+// the cut side packed with whole glossy cherries, a golden bottom crust, a cherry spilled by the point, on a lavender plate.
+// Painted pixel by pixel at any size (w x h canvas pixels) so it works big and small.
+function pieSlice(w,h){
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d');
+  const U=36/w, V=24/h;   // the drawing lives in a 36 x 24 box
+  const T=[2,12.5], C=[27,10], B=[33,5.5], A=[19,2], D=[27,17.5], E=[4,18.5], G=[33,12];
+  const side=(p,a,b)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+  const inPoly=(p,ps)=>{ let s=0; for(let i=0;i<ps.length;i++){ const v=side(p,ps[i],ps[(i+1)%ps.length]); if(v!==0){ if(s===0)s=Math.sign(v); else if(Math.sign(v)!==s)return false } } return true };
+  const hash=(x,y)=>{ let n=(x*374761393+y*668265263)|0; n=(n^(n>>>13))*1274126177|0; return ((n^(n>>>16))>>>0)/4294967296 };
+  const top=[T,A,B,C], cut=[T,C,D,E], end=[C,B,G,D];
+  const cherries=[[6,15.5,1.6],[9.5,14,1.9],[13.5,15,2],[17.5,13.5,1.9],[21,15,2],[24.5,13,1.8],[11,17,1.5],[19,17,1.5],[24,16.5,1.4],[15.5,12.5,1.4],[8,13,1.2],[4.5,14,1.1]];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const p=[(x+.5)*U,(y+.5)*V]; let col=null;
+    // the plate (an ellipse), its rim, and its shadow
+    const ex=(p[0]-17.5)/18, ey=(p[1]-18.5)/5.2, ed=ex*ex+ey*ey;
+    if(ed<=1){ col=ed>.82?(ey>0?'#9a8fc0':'#c9c0e2'):ey>.2&&ed>.5?'#c3b9de':'#e2dcf0'; if(ed>.82&&ey<-.3)col='#efeaf8' }
+    if(inPoly(p,end)){ const k=(p[1]-C[1]+ (p[0]-C[0])*.6)/8; col=k<.25?'#f0c47a':k>.85?'#a8702a':'#d99a48'; if(hash(x,y)<.12)col='#b8803a' }
+    if(inPoly(p,cut)){ const fromTop=(p[1]-(T[1]+(C[1]-T[1])*(p[0]-T[0])/(C[0]-T[0])));   // how far below the top edge
+      const bottom=E[1]+(D[1]-E[1])*(p[0]-E[0])/(D[0]-E[0])-p[1];
+      if(fromTop<1.1)col='#e8b45a'; else if(bottom<1.6)col=bottom<.6?'#a8702a':'#dba052';
+      else { col='#9e1020'; for(const [cx,cy,r] of cherries){ const dx=p[0]-cx, dy=p[1]-cy, d=(dx*dx+dy*dy)/(r*r); if(d<=1){ col=d<.25&&dx<0&&dy<0?'#ff9aa0':d>.75?'#7a0c16':dx+dy<-.4?'#e8404a':'#c8202e'; break } } } }
+    if(inPoly(p,top)){ // the lattice: strips running two ways across the top, the filling showing in the gaps
+      const s1=(p[0]*.45+p[1]*1.0)/3.2, s2=(p[0]*.95-p[1]*.55)/3.6, f1=s1-Math.floor(s1), f2=s2-Math.floor(s2);
+      const on1=f1<.42, on2=f2<.38;
+      col=on1||on2?((on1&&on2)?(Math.floor(s1)+Math.floor(s2))%2?'#f2c678':'#e3ab58':on1?(f1<.12?'#fbe0a4':f1>.34?'#c98a3a':'#ebb965'):(f2<.1?'#fbe0a4':f2>.32?'#c98a3a':'#e6b25e')):(hash(x,y)<.3?'#e8404a':'#b8182a');
+      // the fluted crust edge along the back
+      const back=Math.abs(side(p,A,B))/Math.hypot(B[0]-A[0],B[1]-A[1]); if(back<2.6){ const t=((p[0]-A[0])*.85+(p[1]-A[1])*.5)/2.2, sc=Math.abs(Math.sin(t*Math.PI)); if(back<1.2+sc*1.4)col=back<.7?'#fbe0a4':back>1.6?'#c98a3a':'#e8b45a' }
+      if(Math.abs(side(p,T,C))/Math.hypot(C[0]-T[0],C[1]-T[1])<.8)col='#f6d48e';   // a light rim where the top meets the cut
+    }
+    // a cherry and a little juice spilled by the point
+    { const dx=p[0]-3, dy=p[1]-20, d=dx*dx/4.4+dy*dy/1.6; if(d<1)col=d<.2&&dx<0?'#ff9aa0':'#c8202e'; const j=((p[0]-7)/3.2)**2+((p[1]-20.6)/.8)**2; if(j<1&&!col?.startsWith('#c82'))col='#b01828' }
+    if(col){ g.fillStyle=col; g.fillRect(x,y,1,1) } }
+  return c }

@@ -248,18 +248,12 @@ function drawKeelan(k){
   drawSprite(ctx,x,y,KEELAN_SPR,KEELAN_PAL,k.dir||'down',3,1);
   if(k.carrying)drawHen(k.x,k.y-24,k.dir==='left'?-1:1);
 }
-// the hidden treat behind the barn: a slice of cherry pie on a plate, its lattice peeking up over the roof (drawn at 2x, half-pixel steps)
+// the hidden treat behind the barn: a slice of cherry pie on a plate, its lattice peeking up over the roof (hd.js pieSlice, drawn at 2x)
+let pieSprite=null;
 function drawCupcake(){
   if(have.cupcake||have.gaveCupcake)return;
-  const x=CUPCAKE.x-6,y=CUPCAKE.y-6, F=(c,dx,dy,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x+dx,y+dy,w,h)};
-  F('#f4f1ea',-1,9,14,2); F('#d8d3c8',0,10.5,12,.5); F('#ffffff',-1,9,14,.5);                                  // the plate
-  // the slice: seen from the front, point toward you. Bottom crust, a thick layer of cherry filling, a lattice top, a fluted back crust
-  for(let yy=0;yy<8;yy+=.5){ const t=yy/8, x0=t*4, x1=12-t*4; F(yy<1.5?'#e0aa58':yy<2.5?'#c98a3a':yy<6.5?'#b8202a':'#d9a050',x0,yy+1,x1-x0,.5) }
-  for(let k=0;k<12;k+=1.5)F('#f6d48e',k,1,.75,.75); for(let k=.75;k<12;k+=1.5)F('#c98a3a',k,1.5,.75,1);      // the fluted crust edge, lattice ridges
-  for(const [cx,cy] of [[3,4],[6,5],[8.5,4],[5,6.5],[7,3.5]]){ F('#6a0c14',cx,cy,1.5,1.5); F('#ff7a80',cx,cy,.5,.5) }   // whole cherries in the filling
-  F('#e8a5a8',4,3.5,.5,.5); F('#d9a050',4.5,8,3,1); F('#b8803a',5,8.5,2,.5);                                   // a shine, the crust at the point
-  F('#fbf7ee',4,-1.5,4,2); F('#fbf7ee',5,-2.5,2,1); F('#e8e2d4',4,0,4,.5);                                      // whipped cream...
-  F('#c8322b',5.25,-4.5,1.75,1.75); F('#ff8a9a',5.25,-4.5,.5,.5); F('#3f7a2e',6.5,-5.5,.5,1.5);                 // ...and a cherry on top
+  if(!pieSprite){ pieSprite=pieSlice(44,30); pieSprite._s=2 }
+  ctx.drawImage(pieSprite,CUPCAKE.x-11,CUPCAKE.y-10);
 }
 // a sparkle flashes beside the tree every few seconds
 function drawCupcakeGlint(){
