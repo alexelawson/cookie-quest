@@ -318,6 +318,7 @@ function showItem(k,then,noAsk){   // noAsk: just "OK" (no "Not now")
   const F=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   c.width=k==='hen'?26:40; c.height=k==='hen'?20:30; g.imageSmoothingEnabled=false;   // Grp gets a smaller canvas, so he shows up bigger
   if(k==='hen')drawGrp(12,19,1,'world',false,g); else GEAR_ART[k]&&GEAR_ART[k](F,g);
+  hdInPlace(c);
   $('itemFrom').textContent=T.from||GEAR_TEXT.place; $('itemName').textContent=T.name; $('itemLine').textContent=T.found||'';
   $('itemTip').textContent=k==='hen'?'':GEAR_TEXT.tip; $('itemBtn').textContent=T.wear||'OK';
   $('itemBtn').onclick=()=>{ $('itemCard').hidden=true; paused=overlayOpen(); then&&then() };

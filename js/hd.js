@@ -76,3 +76,8 @@ function hdBg(c,fn){ (c._paint||(c._paint=[])).push(fn); c._up=null }
 const hdTools=g=>({ F:(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}, P:(c,x,y)=>{g.fillStyle=c;g.fillRect(x,y,.5,.5)} });
 // a canvas that gets redrawn (so must never be cached as an upscale)
 const liveCanvas=c=>(c._live=true,c);
+
+// a picture in a pop-up (a portrait, a reward, a found item) that was just drawn at 1x: smooth it up to 2x in place.
+// (Its size on the page is set by CSS, so it shows the same size, just sharper.)
+function hdInPlace(c){ if(!c||!c.width)return; const t=document.createElement('canvas'); t.width=c.width; t.height=c.height; t.getContext('2d').drawImage(c,0,0);
+  const u=upscale2x(t); c.width=t.width*2; c.height=t.height*2; const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(u,0,0,c.width,c.height) }

@@ -92,7 +92,7 @@ function ydButtons(){ const J=JACKC; $('craneBtn').hidden=false; $('craneBtn').t
   wkChoices(yd.won?null:[{label:J.reset,key:'KeyR',fn:()=>{ydLoad(yd.lvl); sfx('click')}}]); $('craneLater').hidden=!!yd.won&&yd.lvl===YARDS.length-1 }
 function openCrane(){
   const J=JACKC; Object.assign(yd,{open:true,t:0,parts:[]}); $('craneTitle').textContent=J.title; $('craneLater').textContent=J.later;
-  const f=$('craneFace'), g=f.getContext('2d'), p=PORTRAITS['Jack C']; g.fillStyle=p.bg; g.fillRect(0,0,32,32); p.draw(g);
+  const f=$('craneFace'); f.width=f.height=32; const g=f.getContext('2d'), p=PORTRAITS['Jack C']; g.fillStyle=p.bg; g.fillRect(0,0,32,32); p.draw(g); hdInPlace(f);
   $('crane').hidden=false; paused=true; prompt.hidden=true; ydLoad(0); ydLoop(); setTimeout(()=>$('craneBtn').focus({preventScroll:true}),0);
 }
 function closeCrane(){ yd.open=false; $('crane').hidden=true; wkChoices(null); paused=overlayOpen() }

@@ -156,6 +156,6 @@ function showPortrait(speaker){
   const c=$('dportrait'), p=PORTRAITS[speaker];
   c.hidden=!p; if(!p)return;
   c.width=c.height=p.size; const g=c.getContext('2d');
-  g.fillStyle=p.bg; g.fillRect(0,0,p.size,p.size); p.draw(g);
+  g.fillStyle=p.bg; g.fillRect(0,0,p.size,p.size); p.draw(g); hdInPlace(c);
   c.style.width=c.style.height=(p.size*2)+'px';
 }

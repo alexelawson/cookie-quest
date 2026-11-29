@@ -2,7 +2,9 @@
 // the solar array, Great Hosmer Pond frozen below, the ski stadium and finish banner, and Joe and Alex side by side in Santa hats (Grp too).
 // Drawn on its own small canvas (128 x 96, scaled up), only while the title card is showing.
 (function(){
-  const c=$('titleArt'); if(!c)return;
+  const shown=$('titleArt'); if(!shown)return;
+  const c=document.createElement('canvas'); c.width=shown.width; c.height=shown.height;   // drawn at 128 x 96 here, then smoothed up to 2x on the screen (hd.js)
+  shown.width=c.width*2; shown.height=c.height*2; const sg=shown.getContext('2d'); sg.imageSmoothingEnabled=false;
   const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
   const W=c.width, H=c.height, POND=58, SNOW=67;
   const F=(col,x,y,w,h)=>{g.fillStyle=col; g.fillRect(x,y,w,h)};
@@ -94,6 +96,7 @@
     raf=0; if($('titlecard').hidden)return;
     const dt=Math.min(50,now-last); last=now;
     sky(now); pond(); solar(); stadium(now); lodge(now); cast(now); snow(now,dt);
+    sg.drawImage(upscale2x(c),0,0);
     raf=requestAnimationFrame(frame);
   }
   function go(){ if(!raf&&!$('titlecard').hidden){last=performance.now(); raf=requestAnimationFrame(frame)} }

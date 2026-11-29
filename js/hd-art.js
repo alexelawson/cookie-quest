@@ -56,3 +56,7 @@ hdReplace(birchSprite,(P,g,w,h)=>{
   const tw='#8a8478', tw2='#a8a296';
   twig(11,10,-1,-.6,7,tw); twig(6,6,-.6,-1,3,tw2); twig(12,14,1,-.7,8,tw); twig(17,9,.5,-1,4,tw2); twig(11,18,-1,-.5,6,tw); twig(12,6,.4,-1,6,tw); twig(11,6,-.3,-1,6,tw2); twig(14,4,.8,-.8,4,tw2); twig(8,3,-.6,-.8,3,tw2);
 });
+// a conifer of any size as its own 2x canvas (cached), for painting forests straight onto a scene's ground
+const hdConiferCache=new Map();
+function hdConifer(w,h,o){ const key=w+'x'+h+JSON.stringify(o); let c=hdConiferCache.get(key); if(c)return c;
+  c=document.createElement('canvas'); c.width=w; c.height=h; hdReplace(c,(P,g,W,H)=>paintConifer(P,W,H,o)); c=c._up; hdConiferCache.set(key,c); return c }

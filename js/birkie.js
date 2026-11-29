@@ -87,6 +87,7 @@ const OBSTACLES=(()=>{const out=[], lanes=[0,-1,1,0,1,-1,-1,0,1,1,0,-1], gaps=[1
 const FALLEN=OBSTACLES.filter(o=>o.kind==='fallen');   // (kept for anything that still looks for fallen skiers)
 
 const birk={running:false, v:0, energy:100, lane:0, lx:0, jumpD:0, crashT:0, t:0, trail:[], vikings:[], msg:'', msgT:0, drink:null, said:{}};
+const BIRK_PINES=[];   // where the spruces stand (filled in while the course is painted; drawn at 2x in hd-scenes.js)
 const birkBg=document.createElement('canvas'); birkBg.width=BIRK.W; birkBg.height=BIRK.L;
 (function(){
   const g=birkBg.getContext('2d'), F=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}, W=BIRK.W, L=BIRK.L;
@@ -176,6 +177,7 @@ const birkBg=document.createElement('canvas'); birkBg.width=BIRK.W; birkBg.heigh
   for(const [x,y,k,v] of trees){ F('rgba(60,90,120,.16)',x-1,y,9,2); F('rgba(60,90,120,.1)',x+3,y+1,8,1);                              // a blue shadow on the snow
     if(k<.3){ const h=13+v*6|0; F('#f4f1ea',x,y-h,2,h); F('#d9d4c8',x+1,y-h,1,h); for(let m=y-h+2;m<y;m+=3+(v*3|0))F('#3a3a3a',x+((m>>1)%2),m,1,1);   // paper birch
       F('#9a958a',x-3,y-h+1,3,1); F('#9a958a',x+2,y-h+3,3,1); F('#9a958a',x-2,y-h+5,2,1); F('#9a958a',x+2,y-h-1,2,1); F('#9a958a',x-1,y-h-2,1,2) }
+    else if(typeof HD!=='undefined'){ BIRK_PINES.push([x,y,k>.75,v]) }   // (painted at 2x: hd-scenes.js)
     else { const big=k>.75, dk=v<.5?'#2a5636':'#2f5e3a', lt=v<.5?'#33653f':'#3a7248'; F('#5a3a22',x,y-2,2,3);
       if(big){F(dk,x-6,y-8,14,7); F(lt,x-5,y-13,12,6); F(dk,x-3,y-18,8,6); F(lt,x-2,y-21,6,4); F(dk,x,y-23,2,3); F('#ffffff',x-5,y-13,5,1); F('#ffffff',x-2,y-21,5,1); F('#ffffff',x-6,y-8,6,1); F('#e6eef5',x+2,y-17,4,1)}
       else {F(dk,x-4,y-8,10,7); F(lt,x-3,y-12,8,5); F(dk,x-1,y-15,4,4); F('#ffffff',x-3,y-12,7,1); F('#ffffff',x-4,y-8,4,1); F('#ffffff',x-1,y-15,3,1)} } }

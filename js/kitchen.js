@@ -83,7 +83,7 @@ const bake={open:false, state:'', order:[], slots:[], pile:[], locked:[], t:0, t
 const kit={party:false, crownT:0, confetti:[]};
 const bakeSteps=()=>KITCHEN.recipe.filter(s=>!s.needs||have[s.needs]);   // Brian's sprinkles only if you have them
 const shuffled=a=>{ const o=a.slice(); for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0; [o[i],o[j]]=[o[j],o[i]]} return o };
-function bakeMsg(t,mood='ok'){ $('bakeMsg').textContent=t; const g=$('bakeFace').getContext('2d'); g.fillStyle='#e3d6bd'; g.fillRect(0,0,40,40); drawAlexFace(g,mood) }   // Alex says it, with her face
+function bakeMsg(t,mood='ok'){ $('bakeMsg').textContent=t; const c=$('bakeFace'); c.width=c.height=40; const g=c.getContext('2d'); g.fillStyle='#e3d6bd'; g.fillRect(0,0,40,40); drawAlexFace(g,mood); hdInPlace(c) }   // Alex says it, with her face
 function openBake(){
   const steps=bakeSteps(); let pile; do{ pile=shuffled(steps.map(s=>s.key)) }while(pile.some((k,i)=>k===steps[i].key)&&steps.length>2&&Math.random()<.9);   // (rarely starts with any already in place)
   Object.assign(bake,{open:true, state:'order', order:steps.map(s=>s.key), slots:steps.map(()=>null), pile, locked:steps.map(()=>false), t:0, tries:0, shake:-1});
@@ -399,7 +399,7 @@ SCENES.kitchen={ place:KITCHEN.place, music:()=>kit.dance?'jingle':'kitchen',
     const t=time/110; for(let k=0;k<6;k++){const h=4+Math.round(3*Math.abs(Math.sin(t*.7+k*1.9))+2*Math.sin(t*1.3+k)), x=199+k*2;
       ctx.fillStyle='#e8642a'; ctx.fillRect(x,54-h,2,h); ctx.fillStyle='#f4a03a'; ctx.fillRect(x,54-h+2,2,Math.max(0,h-2)); if(h>5){ctx.fillStyle='#ffe08a'; ctx.fillRect(x,52,1,2)}}
     ctx.fillStyle=Math.floor(time/200)%2?'#ff8a3a':'#c8322b'; ctx.fillRect(201,56,1,1); ctx.fillRect(207,55,1,1);
-    ctx.fillStyle=`rgba(255,150,60,${.10+.05*Math.sin(time/170)})`; ctx.fillRect(186,58,38,26); ctx.fillRect(194,58,22,36);
+    // (its warm light on the floor is a soft glow now: hd-scenes.js)
   },
   over(){ctx.fillStyle='rgba(255,190,110,.06)'; ctx.fillRect(0,0,224,168);   // warm light
     for(const p of kit.confetti){ctx.fillStyle=p.c; ctx.fillRect(p.x|0,p.y|0,2,2)}

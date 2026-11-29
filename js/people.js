@@ -189,7 +189,7 @@ function huntDeal(){
 function openCloverHunt(){
   const T=LOGAN_TEXT; Object.assign(hunt,{open:true,n:0,deck:[],lock:false});
   $('cloverTitle').textContent=T.huntTitle; $('cloverMsg').textContent=T.huntIntro; $('cloverLater').textContent=T.huntLater;
-  const face=$('cloverFace').getContext('2d'); face.clearRect(0,0,32,32); face.fillStyle=PORTRAITS.Logan.bg; face.fillRect(0,0,32,32); PORTRAITS.Logan.draw(face);
+  const fc=$('cloverFace'); fc.width=fc.height=32; const face=fc.getContext('2d'); face.clearRect(0,0,32,32); face.fillStyle=PORTRAITS.Logan.bg; face.fillRect(0,0,32,32); PORTRAITS.Logan.draw(face); hdInPlace(fc);
   const field=$('cloverField'); field.innerHTML='<div class="hcard"><canvas id="huntClover" width="14" height="14" aria-hidden="true"></canvas><span class="hnote">♪</span><b id="huntSong"></b></div><div class="hdots" id="huntDots" aria-hidden="true"></div><small id="huntStreak"></small><div class="habums"></div>';
   T.albums.forEach((a,k)=>{const b=document.createElement('button'); b.type='button'; b.className='btn halbum'; b.textContent=a; b.onclick=()=>huntPick(k); field.querySelector('.habums').append(b)});
   huntDeal(); paused=true; prompt.hidden=true; $('cloverHunt').hidden=false; sfx('blip'); setTimeout(()=>field.querySelector('.halbum').focus({preventScroll:true}),0);

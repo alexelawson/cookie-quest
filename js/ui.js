@@ -186,7 +186,7 @@ let rewardKey=null, rewardThen=null;
 function showReward(key,then){   // then: runs after the item lands in the basket
   rewardThen=then||null;
   const r=REWARDS[key], c=$('rewardCanvas'), g=c.getContext('2d');
-  g.clearRect(0,0,c.width,c.height); ART[key](g);
+  c.width=40; c.height=30; g.clearRect(0,0,c.width,c.height); ART[key](g); hdInPlace(c);
   $('rewardFrom').textContent=r.from; $('rewardName').textContent=r.name; $('rewardHint').textContent=r.hint;
   rewardKey=key; paused=true; prompt.hidden=true; $('reward').hidden=false; sfx('reward');
   setTimeout(()=>$('rewardArt').focus({preventScroll:true}),0);

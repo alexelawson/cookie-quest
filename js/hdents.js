@@ -7,6 +7,7 @@ const entCv=liveCanvas(document.createElement('canvas')); entCv.width=VW+64; ent
 const entG=entCv.getContext('2d',{willReadFrequently:true}); entG.imageSmoothingEnabled=false;
 { const box={x0:0,y0:0,x1:0,y1:0,bad:false}; entG._box=box;
   const grow=(x,y,w,h)=>{ const m=entG.getTransform(); if(m.b||m.c){box.bad=true;return}
+    if(!(isFinite(x)&&isFinite(y)&&isFinite(w)&&isFinite(h))||x%1||y%1||w%1||h%1){box.bad=true;return}   // (half-pixel art is already 2x: it goes straight to the screen)
     const X0=m.a*x+m.e, Y0=m.d*y+m.f, X1=m.a*(x+w)+m.e, Y1=m.d*(y+h)+m.f;
     box.x0=Math.min(box.x0,X0,X1); box.y0=Math.min(box.y0,Y0,Y1); box.x1=Math.max(box.x1,X0,X1); box.y1=Math.max(box.y1,Y0,Y1) };
   const fr=entG.fillRect; entG.fillRect=function(x,y,w,h){ grow(x,y,w,h); fr.call(this,x,y,w,h) };
@@ -29,7 +30,7 @@ function hdRender(e){
   entG.setTransform(1,0,0,1,0,0); entG.globalAlpha=1; entG.globalCompositeOperation='source-over'; entG.clearRect(0,0,entCv.width,entCv.height);
   entG.setTransform(1,0,0,1,M-cx,M-cy);
   const main=ctx; ctx=entG; try{ e.draw() }catch(err){ box.bad=true } finally{ ctx=main; entG.setTransform(1,0,0,1,0,0); entG.globalAlpha=1; entG.globalCompositeOperation='source-over' }
-  if(box.bad)return null;
+  if(box.bad||!isFinite(box.x0+box.x1+box.y0+box.y1))return null;
   if(box.x1<=box.x0)return {img:null};
   const x0=Math.max(0,Math.floor(box.x0)), y0=Math.max(0,Math.floor(box.y0)), x1=Math.min(entCv.width,Math.ceil(box.x1)), y1=Math.min(entCv.height,Math.ceil(box.y1));
   const w=x1-x0, h=y1-y0; if(w<=0||h<=0)return {img:null};
