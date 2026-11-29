@@ -401,12 +401,16 @@ SCENES.world={ music:()=>farm.active?'chase':'world',
     {const bx=Math.round(104+(Math.sin(time/6000)+1)*18), by=190; F('rgba(0,0,0,.25)',bx,by+5,14,2); F('#f2efe6',bx,by,14,5); F('#2f6db0',bx,by+3,14,1); F('#ffe9a8',bx+2,by+1,10,1); F('rgba(255,255,255,.5)',bx-3,by+4,3,1)}   // the SeaBus, going back and forth
     {const kx=30+Math.sin(time/4000)*8, ky=246; F('#e8a020',kx,ky,7,2); F('#f0c6a0',kx+3,ky-2,1,2); F('#c8322b',kx+3,ky-1,1,1); F('#3a3f4a',kx+1+(Math.floor(time/400)%2)*4,ky-1,1,3)}       // somebody out in a kayak
     // the two bridge towers (you walk under them): green steel portals with cross-bracing, aircraft lights on top
-    for(const ty of [198,240]){ for(const tx of [66,88]){F('#2f7a4a',tx,ty-22,3,26); F('#4f9a68',tx,ty-22,1,26); F('#1f5a36',tx+2,ty-22,1,26)}
-      F('#2f7a4a',66,ty-22,25,2); F('#4f9a68',66,ty-22,25,1); F('#2f7a4a',69,ty-12,19,2); for(let k=0;k<9;k++){F('#2f7a4a',69+k*2,ty-20+k,2,1); F('#2f7a4a',86-k*2,ty-20+k,2,1)}
-      if(Math.floor(time/900)%2){F('#ff3b3b',67,ty-23,1,1); F('#ff3b3b',89,ty-23,1,1)} }
+    // the two Lions Gate towers (you walk under them): green steel legs with art-deco stepped tops, lattice bracing, red aircraft lights
+    const H=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};   // (half-pixel steps: drawn at 2x)
+    for(const ty of [198,240]){ for(const tx of [66,88]){ H('#2f7a4a',tx,ty-22,3,26); H('#5aa874',tx,ty-22,.5,26); H('#1f5a36',tx+2.5,ty-22,.5,26); for(let k=ty-20;k<ty+4;k+=4)H('#246640',tx,k,3,.5);
+        H('#2f7a4a',tx-.5,ty-24,4,2); H('#2f7a4a',tx,ty-25.5,3,1.5); H('#5aa874',tx,ty-25.5,1,.5) }
+      H('#2f7a4a',68,ty-21,21,2); H('#5aa874',68,ty-21,21,.5); H('#2f7a4a',69,ty-11,19,1.5); H('#5aa874',69,ty-11,19,.5);
+      for(let k=0;k<=9.5;k+=.5){ H('#2a6c42',69+k*1.9,ty-19+k,.5,.5); H('#2a6c42',87.5-k*1.9,ty-19+k,.5,.5) }
+      if(Math.floor(time/900)%2){H('#ff3b3b',67,ty-26.5,1,1); H('#ff3b3b',89,ty-26.5,1,1)} }
     // the main cables, sagging between the towers, with their necklace of lights
-    const cable=(x,y0,y1,sag)=>{ for(let y=y0;y<=y1;y++){const k=(y-y0)/(y1-y0), dx=Math.round(sag*4*k*(1-k)); F('#5f8a6e',x+dx,y,1,1); if((y-y0)%5===2)F(Math.floor(time/400+y)%4?'#fff3c4':'#ffffff',x+dx,y,1,1)} };
-    for(const [x,sg] of [[66,3],[90,-3]]){ cable(x,176,164,0); cable(x,176,218,sg); cable(x,218,268,sg*.6) }
+    const cable=(x,y0,y1,sag)=>{ for(let y=y0;y<=y1;y+=.5){const k=(y-y0)/(y1-y0), dx=sag*4*k*(1-k); H('#5f8a6e',x+dx,y,.5,.5); if(Math.round((y-y0)*2)%10===4)H(Math.floor(time/400+y)%4?'#fff3c4':'#ffffff',x+dx-.25,y-.25,1,1)} };
+    for(const [x,sg] of [[66.5,3],[89.5,-3]]){ cable(x,176,164,0); cable(x,176,218,sg); cable(x,218,268,sg*.6) }
     if(have.city){ // the cookie signal, up on the clouds
       ctx.fillStyle='rgba(255,240,180,.22)'; ctx.beginPath(); ctx.ellipse(126,196,16,9,0,0,Math.PI*2); ctx.fill();
       ctx.fillStyle='rgba(30,22,16,.55)'; ctx.beginPath(); ctx.arc(126,196,6,0,Math.PI*2); ctx.fill(); ctx.fillStyle='rgba(255,240,180,.5)'; ctx.fillRect(123,194,2,2); ctx.fillRect(128,197,2,2); ctx.fillRect(125,199,1,1)}

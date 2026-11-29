@@ -96,7 +96,7 @@
     raf=0; if($('titlecard').hidden)return;
     const dt=Math.min(50,now-last); last=now;
     sky(now); pond(); solar(); stadium(now); lodge(now); cast(now); snow(now,dt);
-    sg.drawImage(upscale2x(c),0,0);
+    sg.drawImage(upscale2x(c),0,0,shown.width,shown.height);
     raf=requestAnimationFrame(frame);
   }
   function go(){ if(!raf&&!$('titlecard').hidden){last=performance.now(); raf=requestAnimationFrame(frame)} }

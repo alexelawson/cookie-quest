@@ -33,6 +33,9 @@ hdBg(bg,g=>{ const {F,P}=hdTools(g); let s=11; const r=()=>((s=(s*16807)%2147483
   for(let y=0;y<76;y+=1)F('rgba(190,205,222,.45)',301,y+.5,30,.5);
   // the inlet: long glints on the swell
   for(let i=0;i<260;i++){ const x=r()*164, y=177+r()*88; if(x>60&&x<96)continue; F(r()<.5?'rgba(255,190,210,.35)':'rgba(180,200,255,.30)',Math.round(x*2)/2,Math.round(y*2)/2,1+r()*2,.5) }
+  // Brockton Point's lighthouse across the inlet, small: square white tower on its arch, one red band, a red lantern
+  F('#2b4a86',146,254,8,14); F('#d8d2c6',147,264,6,3); F('#3b3a40',148.5,265,3,2); F('#f4f1ea',147.5,257.5,5,6.5); F('#ffffff',147.5,257.5,1.5,6.5); F('#d6d0c4',152,257.5,.5,6.5);
+  F('#c8322b',147.5,260,5,1.5); F('#c8322b',147,256.5,6,1); F('#2b2b33',148,255,4,1.5); F('#ffe9a8',148.5,255,3,1); F('#c8322b',148,254,4,1); F('#c8322b',149.5,253.5,1,.5);
   // the prairie: wheat heads, sunflower petals, the corrugated grain elevator
   for(let y=206;y<286;y+=1.5)for(let x=224;x<290;x+=1){ if(r()<.55)F(r()<.5?'#f0d488':'#b8902e',x+(r()<.5?.5:0),y,.5,.5) }
   for(let yy=216;yy<286;yy+=7)for(let xx=322+((yy-216)/7%2)*3;xx<379;xx+=6){ F('#ffe066',xx-1.5,yy,.5,.5); F('#ffe066',xx+3,yy+.5,.5,.5); F('#ffe066',xx+.5,yy-1.5,.5,.5); F('#ffe066',xx+1,yy+3,.5,.5); F('#8a4a1a',xx+.5,yy+.5,.5,.5) }

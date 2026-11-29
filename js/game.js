@@ -117,12 +117,12 @@ function draw(){
   const cx=cam(P.x,scene.w,VW), cy=cam(P.y,scene.h,VH);
   ctx.setTransform(HD,0,0,HD,0,0); ctx.fillStyle='#0d0f1a'; ctx.fillRect(0,0,VW,VH);
   ctx.setTransform(HD,0,0,HD,-cx*HD,-cy*HD); scene.bg._tex=true; ctx.drawImage(scene.bg,0,0);   // (the ground gets the fine 2x texture: hd.js)
+  hdEnt.cam=[cx,cy]; hdEnt.frame.clear();
   scene.under&&scene.under();
   // people, hens and furniture, back to front
   const ents=[]; scene.ents&&scene.ents(ents);
   ents.push({y:P.y,draw:()=>{(scene.drawPlayer||drawPlayer)(P.x,P.y); if(farm.carrying&&scene===SCENES.world)drawHen(P.x,P.y-20,P.dir==='left'?-1:1)}});
   const hen=henEnt(); if(hen)ents.push(hen); const crab=crabEnt(); if(crab)ents.push(crab);   // Grp the rooster, dressed for wherever Joe is (extras.js)
-  hdEnt.cam=[cx,cy]; hdEnt.frame.clear();
   ents.filter(e=>e.flat).forEach(hdDrawEnt);   // things lying flat on the ground: no outline
   const up=ents.filter(e=>!e.flat).sort((a,b)=>a.y-b.y);
   drawCastShadows(up,cx,cy);   // their shadows on the ground (light.js)
