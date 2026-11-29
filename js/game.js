@@ -138,5 +138,6 @@ function draw(){
 
 // ===================== LOOP =====================
 let last=performance.now();
-function loop(now){const dt=Math.min(50,now-last);last=now;update(dt);draw();requestAnimationFrame(loop)}
+let drawMs=8;   // how long a frame takes to draw (smoothed). On a slow phone the cast shadows switch off by themselves (light.js).
+function loop(now){const dt=Math.min(50,now-last);last=now;update(dt); const t0=performance.now(); draw(); drawMs=drawMs*.97+(performance.now()-t0)*.03; if(drawMs>20)LIGHT_LITE=true; requestAnimationFrame(loop)}
 renderBasket(); requestAnimationFrame(loop);

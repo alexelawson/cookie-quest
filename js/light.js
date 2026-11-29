@@ -16,12 +16,13 @@ const LIGHT={
   golf:     {shadow:.22, slant:.6, flat:.32, tint:'rgba(255,220,150,.16)', cool:'rgba(20,60,50,.20)', vignette:.30, dapple:true},
   kitchen:  {shadow:.12, slant:-.3, flat:.25, tint:'rgba(255,200,140,.20)', cool:'rgba(70,40,40,.10)', vignette:.30},
 };
+let LIGHT_LITE=false;   // set when frames are slow to draw: no cast shadows
 const lightSceneName=()=>{ for(const k in SCENES)if(SCENES[k]===scene)return k; return '' };
 const shCv=liveCanvas(document.createElement('canvas')); shCv.width=VW*HD; shCv.height=VH*HD; shCv._hd=true; const shG=shCv.getContext('2d'); shG.imageSmoothingEnabled=false;
 
 // cast shadows for a list of ents (drawn before the ents themselves)
 function drawCastShadows(ents,cx,cy){
-  const L=LIGHT[lightSceneName()]; if(!L||!L.shadow)return;
+  const L=LIGHT[lightSceneName()]; if(!L||!L.shadow||LIGHT_LITE)return;
   const main=ctx; shG.setTransform(1,0,0,1,0,0); shG.globalCompositeOperation='source-over'; shG.clearRect(0,0,shCv.width,shCv.height);
   ctx=shG;
   try{ for(const e of ents){ if(e.flat||e.noShadow||e.y>scene.h+40)continue; const F=e.y, k=L.slant, m=L.flat;

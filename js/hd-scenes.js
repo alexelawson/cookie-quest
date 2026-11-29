@@ -89,3 +89,34 @@ hdBg(cityBg,g=>{ const {F}=hdTools(g); let s=3; const r=()=>((s=(s*16807)%214748
       for(let yy=0;yy<h;yy+=.5){ const k=1-Math.abs(yy-h/2)/(h/2); F('rgba(20,26,44,.55)',x+(1-k)*w*.3,y+yy,w*(.4+.6*k),.5) } F('rgba(150,170,220,.28)',x+w*.3,y+h*.4,w*.35,.5) }
   }
 });
+
+// ---------- Main Street, Hayward: brick courses, cornices with snow on them, shop signs, windows with muntins and warm light ----------
+hdBg(birkBg,g=>{ const {F}=hdTools(g), Y=BRIDGE.y1+24, L=BIRK.L;
+  for(let k=0;k*30<L-Y;k++)for(const sd of [0,1]){ const x=sd?186:0, y=Y+k*30;
+    for(let yy=y+2.5,row=0;yy<y+26;yy+=1.5,row++){ F('rgba(0,0,0,.10)',x,yy,38,.5); for(let xx=x+(row%2?1.5:0);xx<x+38;xx+=3)F('rgba(0,0,0,.08)',xx,yy-1,.5,1) }   // brick courses and joints
+    F('rgba(255,255,255,.35)',x,y+2,38,.5); F('#ffffff',x,y-1.5,38,1); F('#e6eef5',x,y-.5,38,.5);                       // a cornice with snow along it
+    F('#1d2433',x+3,y+13.5,32,3); for(let i=0;i<9;i++)F(['#ffd84d','#ffffff','#f2a7c8'][i%3],x+5+i*3.3,y+14.5,2,1);      // a shop sign
+    for(let w=0;w<3;w++){ const wx=x+5+w*11, wy=y+6; F('#ffe3a0',wx,wy+2.5,5,2.5); F('#2b3a4f',wx+2.25,wy,.5,5); F('#2b3a4f',wx,wy+2.25,5,.5); F('rgba(255,255,255,.45)',wx+.5,wy+.5,1,.5) }
+    F('#3a2a22',x+15,y+18,8,8); F('#ffd98a',x+16,y+19,2.5,6.5); F('#ffd98a',x+19.5,y+19,2.5,6.5); F('#c9a24a',x+18.5,y+22,.5,1) }   // the shop door
+});
+// ---------- the barn: board-and-batten grain, a shingled roof, weathered paint ----------
+hdBg(barnSprite,g=>{ g.translate(-16,-2); const {F}=hdTools(g); let s=9; const r=()=>((s=(s*16807)%2147483647)/2147483647);
+  const half=y=>y<26?5+(y-18)*1.6:y<40?18+(y-26)*.72:28;
+  const keep=(x,y)=>(x>=24&&x<35&&y>=44&&y<54)||(x>=62&&x<73&&y>=44&&y<54)||(x>=35&&x<61&&y>=49)||(x>=41&&x<55&&y>=20&&y<40)||Math.abs(y-40.5)<1;
+  for(let y=18;y<72;y+=.5){ const hw=Math.round(half(y))-1.5; for(let x=48-hw;x<48+hw;x+=.5){ if(!keep(x,y)&&r()<.025)F(r()<.5?'#c0483a':'#94301f',x,y,.5,r()<.5?.5:1) } }   // weathered red boards
+  for(const x of [25,63]){ F('#f4efe2',x,45,9,8); F('#2b3a4f',x+1,46,7,6); F('#f4efe2',x+4.25,46,.5,6); F('#f4efe2',x+1,48.75,7,.5); F('#7f9fb8',x+1.5,46.5,2,1); F('#7f9fb8',x+1.5,47.5,1,.5); F('#5f7f98',x+5,49.5,2,1) }   // four-pane windows, a little sky in the glass
+  for(let y=18.5;y<40;y+=1){ const hw=Math.round(half(y)); F('#2f333b',48-hw-2,y,3,.5); F('#2f333b',48+hw-1,y,3,.5) }   // shingle courses along the roof edges
+  F('rgba(255,255,255,.25)',20,41,56,.5);
+  for(const x of [38,49]){ F('#7a2218',x,53,10,21); for(let k=0;k<10;k+=.5){ const t=k/10; F('#f4efe2',x+k,53+t*20,1,1); F('#f4efe2',x+9.5-k,53+t*20,1,1) } for(let y=54;y<73;y+=1.5)F('rgba(0,0,0,.12)',x,y,10,.5); F('#f4efe2',x,62.75,10,.75) }   // the sliding doors: finer X braces
+  F('#1d1d22',47,62,1,3); F('#1d1d22',49,62,1,3);
+});
+
+// ---------- Wylee Woods: the wall of trees round each hole, as real crowns of maple, beech and spruce ----------
+golfBgs.forEach((c,i)=>hdBg(c,g=>{ const {F}=hdTools(g); let s=17+i; const r=()=>((s=(s*16807)%2147483647)/2147483647);
+  const crown=(x,y,R,col)=>{ for(let yy=-R;yy<=R;yy+=.5)for(let xx=-R;xx<=R;xx+=.5){ const d=(xx*xx+yy*yy)/(R*R); if(d>1)continue; const bump=.8+.2*Math.cos(Math.atan2(yy,xx)*6+x); if(d>bump)continue;
+      const L=-xx/R*.35-yy/R*.45+(1-d)*.2+(r()-.5)*.3; F(L>.35?col[3]:L>.05?col[2]:L>-.25?col[1]:col[0],x+xx,y+yy,.5,.5) } };
+  const C=[['#173a22','#22492c','#2f6038','#4a7d48'],['#1f3f22','#2c5530','#3d703c','#5f8f4c'],['#3a2a14','#6b3a1a','#a8501f','#d9822a']];   // (the odd one has turned orange)
+  const edge=17;
+  for(let k=0;k<GW*2+GH*2;k+=1.6){ let x,y; if(k<GW){x=k;y=r()*edge} else if(k<GW*2){x=k-GW;y=GH-r()*edge} else if(k<GW*2+GH){x=r()*edge;y=k-GW*2} else {x=GW-r()*edge;y=k-GW*2-GH}
+    crown(x,y,3+r()*2.5,C[r()<.05?2:(r()<.5?0:1)]) }
+}));
