@@ -33,7 +33,6 @@ const PINE_COLS={snow:['#17392a','#1f4a34','#2b5a3a','#3d7048','#5b8a5c'], dark:
 hdReplace(snowPine,(P,g,w,h)=>paintConifer(P,w,h,{cols:PINE_COLS.snow,snow:true}));
 hdReplace(darkPine,(P,g,w,h)=>paintConifer(P,w,h,{cols:PINE_COLS.dark}));
 hdReplace(mossCedar,(P,g,w,h)=>paintConifer(P,w,h,{cols:PINE_COLS.cedar,moss:true,tiers:7}));
-hdReplace(pineSprite,(P,g,w,h)=>paintConifer(P,w,h,{cols:PINE_COLS.fargo,tiers:5}));
 
 // ---------- the sugar maple: a round canopy built from leaf clumps, each lit on its top-left, dark gaps between ----------
 hdReplace(treeSprite,(P,g,w,h)=>{
@@ -47,6 +46,16 @@ hdReplace(treeSprite,(P,g,w,h)=>{
     if(d>.8&&hash2(x,y,5)<.4)continue;
     const L=.5-dx*.3-dy*.38-d*.15+(hash2(x,y,9)-.5)*.28; z[y*w+x]=L }
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const L=z[y*w+x]; if(L<-.9)continue; P(x,y,ramp(cols,L)) }
+});
+// the street trees in Fargo: a smaller round-crowned elm/ash (prairie towns plant broadleaf trees, not spruce)
+hdReplace(pineSprite,(P,g,w,h)=>{
+  const cols=['#1d3a1f','#284d26','#356530','#4a7f3c','#679a4c','#8fb862'];
+  for(let y=20;y<h-1;y++)for(let x=w/2-1.5|0;x<=w/2+.5;x++)P(x,y,x<w/2-.5?'#7a5a3a':'#4a3420');
+  const clumps=[[w/2,12,10],[w/2-7,15,6],[w/2+7,15,6],[w/2-4,7,6],[w/2+4,7,6],[w/2,19,6.5]];
+  const z=new Float32Array(w*h).fill(-1);
+  for(const [cx,cy,r] of clumps)for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){ const dx=(x-cx)/r, dy=(y-cy)/r, d=dx*dx+dy*dy; if(d>1||x<0||y<0||x>=w||y>=h)continue; if(d>.8&&hash2(x,y,3)<.4)continue;
+    z[y*w+x]=.5-dx*.3-dy*.38-d*.15+(hash2(x,y,8)-.5)*.28 }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const L=z[y*w+x]; if(L>-.9)P(x,y,ramp(cols,L)) }
 });
 // ---------- the paper birch: chalk-white trunk with black lenticels, fine bare twigs ----------
 hdReplace(birchSprite,(P,g,w,h)=>{
