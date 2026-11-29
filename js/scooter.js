@@ -151,7 +151,7 @@ SCENES.scooter={ place:FARGO.place, music:'fargo',
       F('#1d2130',x-1,y-1,w+2,h+2); F('#fff6e0',x,y,w,h); F('#fff6e0',x+w/2-1,y+h,3,2); lines.forEach((l,i)=>pixText(ctx,l,x+3,y+3+i*7,'#7a3a12')) }
     if(race.cheerT>0&&race.cheer){ const lot=STATIONS[0].lot, t=('Alex: '+race.cheer).toUpperCase(), w=textW(t)+6, x=Math.max(2,Math.round(lot.x+8-w/2)), y=lot.y+26;   // (under her, over the shop roof, so it never covers the racers)   // Alex's cheer, in a bubble
       F('#1d2130',x-1,y-1,w+2,10); F('#ffffff',x,y,w,8); F('#ffffff',lot.x+7,y-2,3,2); pixText(ctx,t,x+3,y+1,'#c8322b') }
-    const tf=ctx.getTransform(); ctx.setTransform(1,0,0,1,0,0);
+    const tf=ctx.getTransform(); ctx.setTransform(HD,0,0,HD,0,0);
     drawRaceMap();
     if(race.phase==='count'){ const n=3-Math.floor(race.t/(RACE.COUNT/3)); ctx.save(); ctx.translate(VW/2-6,52); ctx.scale(3,3); pixText(ctx,String(Math.max(1,n)),0,0,'#ffd84d'); ctx.restore() }
     else if(race.phase==='go'&&race.t<700){ ctx.save(); ctx.translate(VW/2-10,52); ctx.scale(3,3); pixText(ctx,'GO',0,0,'#9be89b'); ctx.restore() }

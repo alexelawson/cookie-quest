@@ -390,7 +390,7 @@ function drawFireEscapeSign(){
   if(on){ F('rgba(80,255,140,.18)',x-4,y-4,w+8,17); F('rgba(80,255,140,.12)',x-8,y-7,w+16,23) }              // the glow
   F('#e8e2d6',x-1,y-1,w+2,11); F(on?'#2fbf5a':'#1d5a32',x,y,w,9); pixText(ctx,'EXIT',x+3,y+2,on?'#ffffff':'#9fc8aa');
   if(heist.exitPop>0){ const k=heist.exitPop/700, r=Math.round((1-k)*40)+6; ctx.strokeStyle=`rgba(255,255,255,${k})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(S.x+S.w/2,S.y+S.h/2,r,0,Math.PI*2); ctx.stroke();
-    ctx.fillStyle=`rgba(255,255,255,${k*.5})`; const tf=ctx.getTransform(); ctx.fillRect(-tf.e,-tf.f,VW,VH) }
+    ctx.fillStyle=`rgba(255,255,255,${k*.5})`; const tf=ctx.getTransform(); ctx.fillRect(-tf.e/HD,-tf.f/HD,VW,VH) }
 }
 
 // ---------- crew control ----------
@@ -714,7 +714,7 @@ function buildCrewBar(){
 }
 
 // ---------- scene ----------
-const darkMask=document.createElement('canvas'); darkMask.width=VW; darkMask.height=VH;
+const darkMask=document.createElement('canvas'); darkMask.width=VW*HD; darkMask.height=VH*HD; darkMask._s=HD; darkMask._live=true;
 SCENES.city={ music:'heist',
   w:CW, h:CH, bounds:R(0,0,CW,CH), bg:cityBg, triggers:[],
   get walk(){ return [ROOF_A,ROOF_B,ROOF_C,PLANK_BC,LADDER,...(heistStage()>=1?[BEAM_SLOT]:[])] },
@@ -798,8 +798,8 @@ SCENES.city={ music:'heist',
       const ph=time%BLINK.period; if(ph>BLINK.period-BLINK.warn&&Math.floor(time/60)%2){ctx.fillStyle='rgba(255,60,70,.5)'; ctx.fillRect(BLINK.x1,BLINK.y,BLINK.x2-BLINK.x1,1)}}
     // rain + darkness with light around the crew
     ctx.fillStyle='rgba(170,190,230,.45)'; for(const r of cityRain)ctx.fillRect(r.x|0,r.y|0,1,3);
-    const m=darkMask.getContext('2d'), tf=ctx.getTransform(), cx=-tf.e, cy=-tf.f;
-    m.globalCompositeOperation='source-over'; m.clearRect(0,0,VW,VH);
+    const m=darkMask.getContext('2d'), tf=ctx.getTransform(), cx=-tf.e/HD, cy=-tf.f/HD;
+    m.setTransform(HD,0,0,HD,0,0); m.globalCompositeOperation='source-over'; m.clearRect(0,0,VW,VH);
     m.fillStyle=`rgba(4,5,14,${st>=4?.35:.62-reveal*.3})`; m.fillRect(0,0,VW,VH);
     m.globalCompositeOperation='destination-out';
     const hole=(x,y,r)=>{const gr=m.createRadialGradient(x-cx,y-cy,2,x-cx,y-cy,r); gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(1,'rgba(0,0,0,0)'); m.fillStyle=gr; m.fillRect(x-cx-r,y-cy-r,r*2,r*2)};

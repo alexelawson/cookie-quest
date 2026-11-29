@@ -73,7 +73,14 @@ function drawPlayer(x0,y0){
   if(have.crown&&scene!==SCENES.kitchen)drawCrown(x0,y0-25);   // the Cookie King
 }
 // ---------- pixel-grid sprites: rows of characters, one per pixel ('.' is see-through). flip mirrors left-right. ----------
+const blitCache=new WeakMap();
 function blit(g,x,y,rows,pal,flip){
+  if(g.canvas._hd){ let m=blitCache.get(pal); if(!m)blitCache.set(pal,m=new Map()); const key=(flip?'f':'')+rows.join('|'); let c=m.get(key);
+    if(!c){ c=document.createElement('canvas'); c.width=Math.max(...rows.map(r=>r.length)); c.height=rows.length; blitRows(c.getContext('2d'),0,0,rows,pal,flip); m.set(key,c) }
+    g.drawImage(c,x,y); return }
+  blitRows(g,x,y,rows,pal,flip);
+}
+function blitRows(g,x,y,rows,pal,flip){
   for(let r=0;r<rows.length;r++){const row=rows[r], w=row.length;
     for(let c=0;c<w;c++){const k=row[c]; if(k==='.'||k===' ')continue; const col=pal[k]; if(!col)continue; g.fillStyle=col; g.fillRect(x+(flip?w-1-c:c),y+r,1,1)}}
 }
@@ -108,20 +115,24 @@ function draw(){
   // camera follows you; scenes smaller than the screen are centered
   const cam=(p,size,view)=>size<=view?Math.round((size-view)/2):Math.round(Math.max(0,Math.min(size-view,p-view/2)));
   const cx=cam(P.x,scene.w,VW), cy=cam(P.y,scene.h,VH);
-  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='#0d0f1a'; ctx.fillRect(0,0,VW,VH);
-  ctx.setTransform(1,0,0,1,-cx,-cy); ctx.drawImage(scene.bg,0,0);
+  ctx.setTransform(HD,0,0,HD,0,0); ctx.fillStyle='#0d0f1a'; ctx.fillRect(0,0,VW,VH);
+  ctx.setTransform(HD,0,0,HD,-cx*HD,-cy*HD); scene.bg._tex=true; ctx.drawImage(scene.bg,0,0);   // (the ground gets the fine 2x texture: hd.js)
   scene.under&&scene.under();
   // people, hens and furniture, back to front
   const ents=[]; scene.ents&&scene.ents(ents);
   ents.push({y:P.y,draw:()=>{(scene.drawPlayer||drawPlayer)(P.x,P.y); if(farm.carrying&&scene===SCENES.world)drawHen(P.x,P.y-20,P.dir==='left'?-1:1)}});
   const hen=henEnt(); if(hen)ents.push(hen); const crab=crabEnt(); if(crab)ents.push(crab);   // Grp the rooster, dressed for wherever Joe is (extras.js)
-  ents.filter(e=>e.flat).forEach(e=>e.draw());   // things lying flat on the ground: no outline
-  drawOutlined(()=>ents.filter(e=>!e.flat).sort((a,b)=>a.y-b.y).forEach(e=>e.draw()),cx,cy);   // people and things, with a dark pixel outline (outline.js)   // people and things, with a dark pixel outline (outline.js)
+  hdEnt.cam=[cx,cy]; hdEnt.frame.clear();
+  ents.filter(e=>e.flat).forEach(hdDrawEnt);   // things lying flat on the ground: no outline
+  const up=ents.filter(e=>!e.flat).sort((a,b)=>a.y-b.y);
+  drawCastShadows(up,cx,cy);   // their shadows on the ground (light.js)
+  drawOutlined(()=>up.forEach(hdDrawEnt),cx,cy);   // people and things, with a dark pixel outline (outline.js)
   scene.over&&scene.over();
+  drawLighting(cx,cy);   // the colour of the light, lamps and windows glowing, a soft vignette (light.js)
   extrasDraw();
   if(fade.next){
     const a=fade.t<fade.dur?fade.t/fade.dur:Math.max(0,2-fade.t/fade.dur);
-    ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=`rgba(8,9,16,${a})`; ctx.fillRect(0,0,VW,VH);
+    ctx.setTransform(HD,0,0,HD,0,0); ctx.fillStyle=`rgba(8,9,16,${a})`; ctx.fillRect(0,0,VW,VH);
   }
 }
 

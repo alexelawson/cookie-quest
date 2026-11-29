@@ -141,7 +141,7 @@ function bossOver(){
   for(const c of boss.canes){ const x=Math.round(c.x), y=Math.round(c.y); F('#ffffff',x,y,2,7); F('#e54b4b',x,y+1,2,1); F('#e54b4b',x,y+4,2,1); F('#ffffff',x+1,y-1,2,1); F('#e54b4b',x+2,y,1,2) }   // candy canes falling
   if(boss.stun>0)for(let k=0;k<3;k++){ const a=time/150+k*2.1; F('#f4d35e',P.x+Math.cos(a)*6,P.y-24+Math.sin(a)*2,2,2) }   // seeing stars
   for(const p of boss.parts){ ctx.globalAlpha=Math.max(0,Math.min(1,p.life/400)); F(p.c,p.x,p.y,2,2) } ctx.globalAlpha=1;
-  if(boss.on&&boss.phase==='zap'){ const tf=ctx.getTransform(), cx=-tf.e, cy=-tf.f;
+  if(boss.on&&boss.phase==='zap'){ const tf=ctx.getTransform(), cx=-tf.e/HD, cy=-tf.f/HD;
     if(boss.t<900&&Math.floor(boss.t/90)%3===0){ ctx.globalAlpha=.6; F('#ffffff',cx,cy,VW,VH); ctx.globalAlpha=1 }
     if(boss.t>1200&&Math.floor(time/250)%4){ const w=textW('GINGERBREAD')+6, x=Math.round(boss.x-w/2), y=AIM.Y-44; F('#1d1a22',x,y,w,9); F('#f4d35e',x,y+8,w,1); pixText(ctx,'GINGERBREAD',x+3,y+2,'#f4d35e') } }   // a blinking banner
 }

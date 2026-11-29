@@ -481,7 +481,7 @@ SCENES.birkie={ place:BIRKIE.place, music:'birkie',
   },
   ents(list){ birk.vikings.forEach((v,i)=>list.push({y:v.y,draw:()=>{const y=v.y-(v.air||0); if(v.air>0){ctx.fillStyle='rgba(0,0,0,.12)'; ctx.fillRect(Math.round(v.x)-5,Math.round(v.y)-1,10,2)} drawVikingSkier(v.x,y,VIKING_KINDS[i],P.step+i)}})) },
   over(){
-    const tf=ctx.getTransform(), cx=-tf.e, cy=-tf.f;
+    const tf=ctx.getTransform(), cx=-tf.e/HD, cy=-tf.f/HD;
     // drinking: a meter at the bottom of the screen. Don't jump or change lanes until it's full.
     if(birk.drink){const k=Math.min(1,birk.drink.t/BIRK.DRINK_MS), bx=cx+52, by=cy+128;
       ctx.fillStyle='rgba(29,33,48,.9)'; ctx.fillRect(bx,by,120,20); ctx.fillStyle='#e8742a'; ctx.fillRect(bx,by,120,1);

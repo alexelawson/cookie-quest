@@ -46,11 +46,11 @@ const PHOTO_SCENES={
 };
 function photo(id){
   if(photoCache[id])return photoCache[id];
-  const c=document.createElement('canvas'); c.width=PHOTO_W; c.height=PHOTO_H;
-  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,PHOTO_W,PHOTO_H);
+  const c=document.createElement('canvas'); c.width=PHOTO_W*HD; c.height=PHOTO_H*HD; c._s=HD;
+  ctx.save(); ctx.setTransform(HD,0,0,HD,0,0); ctx.clearRect(0,0,PHOTO_W,PHOTO_H);
   ctx.beginPath(); ctx.rect(0,0,PHOTO_W,PHOTO_H); ctx.clip();
   try{ PHOTO_SCENES[id]((col,x,y,w,h)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}) }catch(e){ console.warn('photo',id,e) }
-  ctx.restore(); c.getContext('2d').drawImage(cv,0,0,PHOTO_W,PHOTO_H,0,0,PHOTO_W,PHOTO_H);
+  ctx.restore(); c.getContext('2d').drawImage(cv,0,0,PHOTO_W*HD,PHOTO_H*HD,0,0,PHOTO_W*HD,PHOTO_H*HD);
   return photoCache[id]=c;
 }
 const photoUnlocked=id=>id==='kitchen'?!!have.baked:id==='vancouver'?!!have.city:!!have[id];
@@ -104,7 +104,7 @@ const PHOTO_IDS=['farm','mill','vancouver','city','fargo','golf','kitchen'];
 function showAlbum(){
   const E=ENDING, c=card(E.albumTitle), id=PHOTO_IDS[ending.photo], open=photoUnlocked(id);
   const pol=document.createElement('div'); pol.className='polaroid';
-  if(open){const cv2=document.createElement('canvas'); cv2.width=PHOTO_W; cv2.height=PHOTO_H; cv2.getContext('2d').drawImage(photo(id),0,0); pol.append(cv2)}
+  if(open){const cv2=document.createElement('canvas'); cv2.width=PHOTO_W*HD; cv2.height=PHOTO_H*HD; cv2.getContext('2d').drawImage(photo(id),0,0,PHOTO_W*HD,PHOTO_H*HD); pol.append(cv2)}
   else {const d=document.createElement('div'); d.className='plocked'; d.textContent='?'; pol.append(d)}
   const cap=document.createElement('p'); cap.textContent=open?E.photos[id]:E.photoLocked; pol.append(cap); c.append(pol);
   const nav=document.createElement('div'); nav.className='pnav';
